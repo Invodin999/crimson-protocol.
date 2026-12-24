@@ -403,7 +403,8 @@ select.inp{appearance:none;-webkit-appearance:none}
     <label for="bkIn">აღდგენა: ჩასვი ასლის ტექსტი ან აირჩიე ფაილი<textarea class="inp" id="bkIn" rows="3" placeholder="ჩასვი ასლი აქ"></textarea></label>
     <div class="row" style="flex-wrap:wrap"><label class="btn ghost" for="bkFile" style="cursor:pointer"><i class="ph ph-file-arrow-up"></i>ფაილის არჩევა</label><input type="file" id="bkFile" accept=".json,application/json,text/plain" style="position:absolute;width:1px;height:1px;opacity:0"><button class="btn ghost" data-a="bkload"><i class="ph ph-arrow-counter-clockwise"></i>აღდგენა</button></div>
     <p class="note" id="bkMsg" role="status"></p>
-    <p class="note">Crimson Protocol, ვერსია 2.1.1</p>
+    <h3 class="sh3">ავტომატური ასლები</h3><p class="note">აპი ასლს თვითონ ინახავს: დღეში ერთხელ და ყოველი განახლების წინ. ეს ასლები ამ მოწყობილობაზეა და აპის წაშლისას იკარგება, ამიტომ ფაილიც შეინახე.</p><div id="snapBox" class="log snl"></div>
+    <p class="note">Crimson Protocol, ვერსია 2.2</p>
   </div></div>
   </div>
 </section>
@@ -754,6 +755,10 @@ body.nosun .sunw{opacity:0}
 .mst{margin-left:6px;padding:2px 6px;border-radius:var(--r);background:var(--red);color:#fff;font:600 11.5px/1.3 'CP Text',sans-serif;white-space:nowrap}
 .yp{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:8px 0;border-top:1px solid var(--line);text-align:left}.yp:first-child{border-top:0}.yp i{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:var(--r);box-shadow:inset 0 0 0 2px #8c8a85;color:transparent;font-size:16px}.yp[aria-pressed=true] i{background:var(--red);box-shadow:none;color:#fff}.yp span{flex:1;font-size:15px}.yp small{display:block;margin-top:2px;font-size:13px;color:var(--mute)}.yp[aria-pressed=true] span{color:var(--mute)}.yp .now{color:#ff9c94}
 .ob input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;text-align:left}.ob textarea.inp{line-height:1.5}
+
+/* iOS blurs whatever sits right under the status bar: installed app keeps its text below that band */
+.app .top{padding-top:calc(34px + env(safe-area-inset-top))}.app .obin{padding-top:calc(32px + env(safe-area-inset-top))}.app .obsun{top:86px}.app .toast{top:calc(104px + env(safe-area-inset-top))}
+.sh3{margin:14px 0 0;font:800 20px/1.1 var(--disp)}.snl small{font-size:12.5px;color:var(--mute)}.snl .btn{width:auto;height:auto;min-height:44px;margin:6px 0;padding:0 14px;font-size:13.5px;color:var(--ink)}.snl span{line-height:1.45;color:var(--ink)}
 @media (max-width:359px){.lvrow span{display:none}h1.tt{font-size:46px}.heroT>b{font-size:52px}.ring{right:-70px}.bname,.bhd>span b{font-size:28px}.jrh b{font-size:26px}.seg button{font-size:13px}h2{font-size:21px}.sum div:first-child b{font-size:64px}.penhd b{font-size:27px}.penhd .num{font-size:22px}}
 </style>
 <nav class="tabs" role="tablist" aria-label="განყოფილებები">
@@ -793,6 +798,23 @@ const fmt=n=>Math.round(n).toLocaleString('en-US');
 const fmtM=n=>(+n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 const uid=()=>Date.now()+Math.random();
 const $=id=>document.getElementById(id);
+
+/* ---------- automatic copies: one before every update and one a day, taken before anything is touched ---------- */
+const VER='2.2',SNK='cp27snaps';let snapNote='';
+function snaps(){try{const l=JSON.parse(localStorage.getItem(SNK)||'[]');return Array.isArray(l)?l.filter(x=>x&&x.d&&x.at):[]}catch(e){return []}}
+function snapDays(d){try{const o=JSON.parse(d);return Object.keys(o.days).filter(k=>o.days[k].t).length}catch(e){return 0}}
+function snapSave(raw,why){
+  if(!raw||!snapDays(raw))return false;let l=snaps();if(l[0]&&l[0].d===raw)return true;
+  l.unshift({at:Date.now(),why,n:snapDays(raw),d:raw});l=l.slice(0,8);
+  while(l.length){try{localStorage.setItem(SNK,JSON.stringify(l));return true}catch(e){l.pop()}}return false}
+function snapBoot(){
+  let raw=null,ok=false;try{raw=localStorage.getItem('cp27')}catch(e){return}
+  try{const o=JSON.parse(raw);ok=!!(o&&o.p&&o.days)}catch(e){}
+  if(!ok){const s=snaps()[0];if(s){try{localStorage.setItem('cp27',s.d);snapNote='პროგრესი ავტომატური ასლიდან აღდგა'}catch(e){}}return}
+  try{const v=localStorage.getItem('cp27ver'),l=snaps(),d0=new Date();d0.setHours(0,0,0,0);
+    if(v!==VER){if(snapSave(raw,'განახლებამდე')){snapNote='აპი განახლდა, ასლი შენახულია';localStorage.setItem('cp27up',String(Date.now()))}localStorage.setItem('cp27ver',VER)}
+    else if(!l[0]||l[0].at<d0.getTime())snapSave(raw,'ყოველდღიური')}catch(e){}}
+snapBoot();
 
 /* ---------- state ---------- */
 let S={p:{start:key(new Date()),pay:[],w0:null,ws:[],rw:{},t:0},days:{}};
@@ -1083,6 +1105,7 @@ function touchP(){S.p.t=Date.now();push('p')}
     S.p.pay=S.p.pay||[];S.p.ws=S.p.ws||[];S.p.rw=S.p.rw||{};S.p.inc=S.p.inc||[];
     if(ensurePlan())closeOb();
     saveLocal();
+    try{const l=snaps();if(l[0])await db.doc(base+'/snaps/d'+new Date(l[0].at).getDay()).set({at:l[0].at,why:l[0].why,n:l[0].n,d:l[0].d})}catch(e){}
     $('syncNote').textContent='მონაცემები ინახება შენს ანგარიშზე და ყველა მოწყობილობაზე ჩანს.';
     const ae=document.activeElement;
     if(ae&&/INPUT|TEXTAREA/.test(ae.tagName)){compute();renderTop()}else render(true);
@@ -1448,7 +1471,7 @@ function renderNut(){
 }
 function renderMe(){
   const sec={lifts:!!PL.a.lifts,food:(PL.a.rep||[]).includes('food'),read:has('read')};document.querySelectorAll('[data-sec]').forEach(e=>e.hidden=!sec[e.dataset.sec]);$('noBody').hidden=sec.lifts||sec.food;
-  renderJourney();bkAgeShow();renderNut();
+  renderJourney();bkAgeShow();snapShow();renderNut();
   const ins=insights();$('insBox').innerHTML=ins.length?ins.map(x=>'<div class="ins"><i class="ph '+x.ic+'" aria-hidden="true"></i><p>'+esc(x.t)+'</p></div>').join(''):'<p class="note" style="padding:16px 18px">'+(G.clears+G.fails>=7?'სუსტი წერტილი ჯერ არ ჩანს: ბოლო 28 დღე თანაბრად მიდის.':'ანალიზისთვის მინიმუმ 7 დასრულებული დღეა საჭირო. მერე აქ გამოჩნდება შენი კანონზომიერებები.')+'</p>';
   const fc=forecasts();$('fcBox').innerHTML=[B.weight&&['ph-scales',fc.w||'წონის პროგნოზისთვის საჭიროა 3 აწონვა, მინიმუმ ერთი კვირის მანძილზე.'],['ph-medal',fc.r||'რანგის პროგნოზი 3 დღის შემდეგ გამოჩნდება.'],B.debt&&['ph-skull',fc.d]].filter(Boolean).map(([ic,t])=>'<div class="ins"><i class="ph '+ic+'" aria-hidden="true"></i><p>'+esc(t)+'</p></div>').join('');
   $('strBox').innerHTML=strengthHTML();
@@ -1912,7 +1935,7 @@ function obSave(){
   applyPlan();touchP();closeOb();render(true);placeSun();scrollTo(0,0);toast(OE?'გეგმა შეიცვალა':'გეგმა მზადაა',OE&&run?'ახალი ქვესტები ხვალიდან':'დროა დაიწყო');buzz([15,40,15])}
 function obImport(txt){let o=null;try{o=JSON.parse(String(txt).trim())}catch(e){}
   if(o&&o.kind==='plan'&&o.plan&&Array.isArray(o.plan.goals)){S.p.plans=[{from:'2020-01-01',a:o.plan}];ensurePlan();touchP();closeOb();render(true);placeSun();toast('გეგმა ჩაიტვირთა',PL.q.length+' ქვესტი');return}
-  const d=bkParse(txt);if(d&&d.p&&d.p.plans){S=d;for(const k of ['pay','ws','inc'])S.p[k]=S.p[k]||[];S.p.rw=S.p.rw||{};S.p.t=Date.now();for(const k in S.days)S.days[k].t=Date.now();ensurePlan();saveLocal();if(db){push('p');for(const k in S.days)push(k)}closeOb();render(true);placeSun();toast('ასლი აღდგა',Object.keys(S.days).length+' დღე');return}
+  const d=bkParse(txt);if(d&&d.p&&d.p.plans){snapSave(JSON.stringify(S),'აღდგენამდე');S=d;for(const k of ['pay','ws','inc'])S.p[k]=S.p[k]||[];S.p.rw=S.p.rw||{};S.p.t=Date.now();for(const k in S.days)S.days[k].t=Date.now();ensurePlan();saveLocal();if(db){push('p');for(const k in S.days)push(k)}closeOb();render(true);placeSun();toast('ასლი აღდგა',Object.keys(S.days).length+' დღე');return}
   OERR=d?'ამ ასლში გეგმა არ არის. ჯერ კითხვარი შეავსე და ასლი მერე აღადგინე სისტემიდან.':'ეს გეგმის ან ასლის ტექსტი არ არის.';$('obErr').textContent=OERR}
 function obInput(t){oset(t.dataset.o,t.value);OERR='';$('obErr').textContent='';const s=osteps()[OI];if(s.art)$('obArt').innerHTML=s.art();if(s.r&&$('obRes'))$('obRes').innerHTML=s.r()}
 function obClick(a,b){
@@ -1959,7 +1982,7 @@ function bkText(){return JSON.stringify({app:'crimson-protocol',v:1,at:new Date(
 function bkDone(){try{localStorage.setItem('cp27bk',String(Date.now()))}catch(e){}bkAgeShow()}
 function bkAgeShow(){let t=0;try{t=+localStorage.getItem('cp27bk')||0}catch(e){}const el=$('bkAge');if(!el)return;
   if(!t){el.textContent='ჯერ არ შეგინახავს';el.style.color='var(--red2)';return}const d=Math.floor((Date.now()-t)/864e5);el.textContent=d?d+' დღის წინ':'დღეს';el.style.color=d>=7?'var(--red2)':''}
-function bkDue(){if(db||Object.keys(S.days).filter(k=>S.days[k].t).length<7)return false;let t=0;try{t=+localStorage.getItem('cp27bk')||0}catch(e){}return Date.now()-t>=7*864e5}
+function bkDue(){let up=0;try{up=+localStorage.getItem('cp27up')||0;if(!db&&up>(+localStorage.getItem('cp27bk')||0)&&Object.keys(S.days).some(k=>S.days[k].t))return true}catch(e){}if(db||Object.keys(S.days).filter(k=>S.days[k].t).length<7)return false;let t=0;try{t=+localStorage.getItem('cp27bk')||0}catch(e){}return Date.now()-t>=7*864e5}
 async function bkFile(){
   const nm='crimson-protocol-'+today()+'.json',ok=()=>{bkDone();bkMsg('ასლი ფაილად შეინახა.');toast('ასლი შენახულია','');renderDay()};
   if(window.claude&&window.claude.use){
@@ -1974,8 +1997,11 @@ async function bkFile(){
 }
 function bkParse(txt){try{const o=JSON.parse(txt);const d=o&&o.data?o.data:o;if(d&&d.p&&d.days&&typeof d.days==='object')return d}catch(e){}return null}
 function bkMsg(t){$('bkMsg').textContent=t}
+function snapShow(){const el=$('snapBox');if(!el)return;const l=snaps();el.innerHTML=l.length?l.map((x,i)=>{const d=new Date(x.at);return '<div><span>'+d.getDate()+' '+MON[d.getMonth()].slice(0,3)+', '+pad(d.getHours())+':'+pad(d.getMinutes())+'<br><small>'+esc(x.why)+', '+(+x.n||0)+' დღე</small></span><button class="btn ghost" data-a="snapback" data-i="'+i+'">დაბრუნება</button></div>'}).join(''):'<p class="note">პირველი ავტომატური ასლი აპის შემდეგ გახსნაზე შეიქმნება.</p>'}
+function patchDays(o){snapSave(JSON.stringify(S),'შევსებამდე');for(const k in o.days){if(!/^\d{4}-\d\d-\d\d$/.test(k))continue;const d=day(k),s=o.days[k];for(const f of ['q','b','n'])Object.assign(d[f]=d[f]||{},s[f]||{});if(s.gym)d.gym=true;touchDay(k)}render(true);toast('დღეები შეივსო',Object.keys(o.days).length+' დღე')}
+function isPatch(t){try{const o=JSON.parse(String(t).trim());return o&&o.kind==='patch'&&o.days&&typeof o.days==='object'?o:null}catch(e){return null}}
 function bkAsk(d){bkPending=d;const n=Object.keys(d.days).length;bkMsg('ასლში '+n+' დღეა. დააჭირე „აღდგენას" კიდევ ერთხელ, რომ ამჟამინდელი მონაცემები ჩაანაცვლოს.');}
-$('bkFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(t=>{const d=bkParse(t);if(!d){bkMsg('ეს ფაილი Crimson Protocol-ის ასლი არ არის.');return}bkAsk(d)});e.target.value=''});
+$('bkFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;f.text().then(t=>{const pt=isPatch(t);if(pt){patchDays(pt);bkMsg('დღეები შეივსო. დანარჩენი ჩანაწერები უცვლელია.');return}const d=bkParse(t);if(!d){bkMsg('ეს ფაილი Crimson Protocol-ის ასლი არ არის.');return}bkAsk(d)});e.target.value=''});
 $('bkIn').addEventListener('input',()=>{bkPending=null;bkMsg('')});
 let view='day';
 function render(full){
@@ -2000,10 +2026,12 @@ document.addEventListener('click',e=>{
   if(a==='bkfile'){bkFile();return}
   if(a==='bkcopy'){navigator.clipboard.writeText(bkText()).then(()=>{bkDone();bkMsg('ასლი დაკოპირდა. ჩასვი ჩანაწერებში ან გაუგზავნე საკუთარ თავს.')}).catch(()=>{$('bkIn').value=bkText();$('bkIn').select();bkMsg('ავტომატური კოპირება ვერ მოხერხდა. ტექსტი ველშია, დააკოპირე ხელით.')});return}
   if(a==='bkload'){
-    if(bkPending){S=bkPending;S.p.pay=S.p.pay||[];S.p.ws=S.p.ws||[];S.p.rw=S.p.rw||{};S.p.inc=S.p.inc||[];S.p.t=Date.now();for(const k in S.days)S.days[k].t=Date.now();bkPending=null;
+    if(bkPending){snapSave(JSON.stringify(S),'აღდგენამდე');S=bkPending;S.p.pay=S.p.pay||[];S.p.ws=S.p.ws||[];S.p.rw=S.p.rw||{};S.p.inc=S.p.inc||[];S.p.t=Date.now();for(const k in S.days)S.days[k].t=Date.now();bkPending=null;
       ensurePlan();saveLocal();if(db){push('p');for(const k in S.days)push(k)}$('bkIn').value='';bkMsg('აღდგენა დასრულდა.');render(true);return}
     const txt=$('bkIn').value.trim();if(!txt){bkMsg('ჯერ ჩასვი ასლის ტექსტი ან აირჩიე ფაილი.');return}
-    const d=bkParse(txt);if(!d){bkMsg('ეს ტექსტი Crimson Protocol-ის ასლი არ არის.');return}bkAsk(d);return}
+    const pt=isPatch(txt);if(pt){$('bkIn').value='';patchDays(pt);bkMsg('დღეები შეივსო. დანარჩენი ჩანაწერები უცვლელია.');return}const d=bkParse(txt);if(!d){bkMsg('ეს ტექსტი Crimson Protocol-ის ასლი არ არის.');return}bkAsk(d);return}
+  if(a==='snapback'){const x=snaps()[+b.dataset.i];if(!x)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='დარწმუნებული ხარ?';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='დაბრუნება'}},4000);return}
+    const o=bkParse(x.d);if(!o)return;snapSave(JSON.stringify(S),'დაბრუნებამდე');const pl=S.p.plans;S=o;for(const k of ['pay','ws','inc'])S.p[k]=S.p[k]||[];S.p.rw=S.p.rw||{};if(!(S.p.plans||[]).length&&pl)S.p.plans=pl;S.p.t=Date.now();for(const k in S.days)S.days[k].t=Date.now();ensurePlan();saveLocal();if(db){push('p');for(const k in S.days)push(k)}render(true);toast('ასლი დაბრუნდა',Object.keys(S.days).length+' დღე');return}
   if(a==='addfood'){const nm=$('nf_n').value.trim(),g=+$('nf_g').value,k=+$('nf_k').value,pr=+($('nf_p').value||0);
     if(!nm||!(g>0)||!(k>=0)){toast('შეავსე ველები','სახელი, ულუფა და კკალ');return}
     S.p.foods=S.p.foods||[];S.p.foods.push({n:nm,g,k,p:pr});touchP();['nf_n','nf_g','nf_k','nf_p'].forEach(i=>$(i).value='');toast(nm,'დაემატა შენს საკვებს');renderNut();return}
@@ -2090,7 +2118,7 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 
 if(!ensurePlan())setTimeout(openOb,0);
 if(!window.claude&&navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-render(true);initScene();tick();setInterval(tick,1000);
+render(true);if(snapNote)setTimeout(()=>toast(snapNote,''),700);if(navigator.standalone||matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen)').matches)document.documentElement.classList.add('app');initScene();tick();setInterval(tick,1000);
 }
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>

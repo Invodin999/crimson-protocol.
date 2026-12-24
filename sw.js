@@ -1,5 +1,5 @@
 // Crimson Protocol service worker: app works offline after first visit.
-const V='cp-2.1.1';
+const V='cp-2.2';
 const CORE=['./','./index.html','./manifest.webmanifest','./icons/summit-icon-180.png','./icons/summit-icon-192.png','./icons/summit-icon-512.png','./icons/summit-maskable-512.png','./icons/summit-favicon-32.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

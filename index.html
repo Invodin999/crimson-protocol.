@@ -404,7 +404,7 @@ select.inp{appearance:none;-webkit-appearance:none}
     <div class="row" style="flex-wrap:wrap"><label class="btn ghost" for="bkFile" style="cursor:pointer"><i class="ph ph-file-arrow-up"></i>ფაილის არჩევა</label><input type="file" id="bkFile" accept=".json,application/json,text/plain" style="position:absolute;width:1px;height:1px;opacity:0"><button class="btn ghost" data-a="bkload"><i class="ph ph-arrow-counter-clockwise"></i>აღდგენა</button></div>
     <p class="note" id="bkMsg" role="status"></p>
     <h3 class="sh3">ავტომატური ასლები</h3><p class="note">აპი ასლს თვითონ ინახავს: დღეში ერთხელ და ყოველი განახლების წინ. ეს ასლები ამ მოწყობილობაზეა და აპის წაშლისას იკარგება, ამიტომ ფაილიც შეინახე.</p><div id="snapBox" class="log snl"></div>
-    <p class="note">Crimson Protocol, ვერსია 2.2.2</p>
+    <p class="note">Crimson Protocol, ვერსია 2.3</p>
   </div></div>
   </div>
 </section>
@@ -802,7 +802,7 @@ const uid=()=>Date.now()+Math.random();
 const $=id=>document.getElementById(id);
 
 /* ---------- automatic copies: one before every update and one a day, taken before anything is touched ---------- */
-const VER='2.2.2',SNK='cp27snaps';let snapNote='';
+const VER='2.3',SNK='cp27snaps';let snapNote='';
 function snaps(){try{const l=JSON.parse(localStorage.getItem(SNK)||'[]');return Array.isArray(l)?l.filter(x=>x&&x.d&&x.at):[]}catch(e){return []}}
 function snapDays(d){try{const o=JSON.parse(d);return Object.keys(o.days).filter(k=>o.days[k].t).length}catch(e){return 0}}
 function snapSave(raw,why){
@@ -1546,11 +1546,11 @@ function renderJourney(){
 /* ---------- nutritionist: food database + parser ---------- */
 /* [aliases, kcal per 100 g, protein per 100 g, default portion g, piece g]. Values are typical averages, cooked weight where relevant. */
 const FOODS=[
- [['ქათმის მკერდ','ქათამ','ქათმ','ქათმის ფილე','ფილე'],165,31,150,0],
- [['ინდაურ'],150,29,150,0],
- [['საქონლის ხორც','საქონლ','ძროხის ხორც','სტეიკ'],250,26,150,0],
- [['ღორის ხორც','ღორ'],242,27,150,0],
- [['ხორც'],230,26,150,0],
+ [['ქათმის მკერდ','ქათამ','ქათმ','ქათმის ფილე','ფილე'],165,31,200,0],
+ [['ინდაურ'],150,29,200,0],
+ [['საქონლის ხორც','საქონლ','ძროხის ხორც','სტეიკ'],250,26,200,0],
+ [['ღორის ხორც','ღორ'],242,27,200,0],
+ [['ხორც'],230,26,200,0],
  [['მწვად','შაშლიკ'],260,25,200,0],
  [['ქაბაბ'],280,17,150,75],
  [['ხინკალ'],160,8,300,60],
@@ -1568,7 +1568,7 @@ const FOODS=[
  [['ბრინჯ','პლოვ','ფლავ'],130,2.7,200,0],
  [['წიწიბურ','გრეჩ'],92,3.4,200,0],
  [['შვრი','ოვსიანკ','ფაფ'],71,2.5,250,0],
- [['მაკარონ','პასტ','სპაგეტ'],158,5.8,200,0],
+ [['მაკარონ','პასტ','სპაგეტ'],158,5.8,250,0],
  [['კარტოფილი ფრი','ფრი','შემწვარი კარტოფილ','ფრიტ'],312,3.4,150,0],
  [['პიურე'],110,2,200,0],
  [['კარტოფილ'],87,2,200,0],
@@ -1640,10 +1640,12 @@ function foodIndex(){
 }
 function parseFood(txt){
   const idx=foodIndex(),items=[],unknown=[];
-  const segs=String(txt||'').toLowerCase().replace(/[()]/g,' ').split(/[\n,;+]|\sდა\s/);
+  const segs=String(txt||'').toLowerCase().replace(/[()]/g,' ').replace(/\d{1,2}\s*:\s*\d{2}(\s*-?\s*(ზე|საათზე))?/g,' ').replace(/\d{1,2}\s*-?\s*(საათზე|სთ-ზე|ზე(?=\s))/g,' ').replace(/(\d)[,\s](\d{3})(?=\s*(კკალ|კალორ|kcal))/g,'$1$2').replace(/(\d),(\d)/g,'$1.$2').split(/[\n,;+]|\sდა\s/);
   for(let raw of segs){
     const s=raw.trim();if(!s)continue;
+    const kc=s.match(/(\d+(?:\.\d+)?)\s*(?:კკალ|კალორ|kcal)/),pr=s.match(/(\d+(?:\.\d+)?)\s*(?:გრამი|გრამ|გრ|გ)?\.?\s*ცილა/)||s.match(/ცილა\s*:?\s*(\d+(?:\.\d+)?)/);
     const hit=idx.find(x=>s.includes(x.a));
+    if((kc||pr)&&!hit){items.push({t:raw.trim(),n:kc&&pr?'ჩაწერილი ჯამი':kc?'ჩაწერილი კალორია':'ჩაწერილი ცილა',g:0,k:kc?Math.round(+kc[1]):0,p:pr?+pr[1]:0});continue}
     if(!hit){if(/[\u10D0-\u10FFa-z]{3,}/.test(s))unknown.push(raw.trim());continue}
     let q=null;const m=s.match(/(\d+(?:[.,]\d+)?)/);if(m)q=parseFloat(m[1].replace(',','.'));
     if(q==null)for(const w in NUMW)if(s.split(/\s+/).includes(w)){q=NUMW[w];break}
@@ -1659,7 +1661,7 @@ function parseFood(txt){
     else if(unit==='slice')g=(q!=null?q:1)*(f.pc&&f.pc<=120?f.pc:30);
     else if(q!=null)g=q>=20&&!f.pc?q:q*(f.pc||f.g);
     else g=f.g;
-    items.push({t:raw.trim(),n:f.n,g:Math.round(g),k:Math.round(g*f.k/100),p:Math.round(g*f.p/10)/10});
+    items.push({t:raw.trim(),n:f.n,g:Math.round(g),k:kc?Math.round(+kc[1]):Math.round(g*f.k/100),p:pr?+pr[1]:Math.round(g*f.p/10)/10});
   }
   const k=items.reduce((a,x)=>a+x.k,0),p=Math.round(items.reduce((a,x)=>a+x.p,0));
   return {items,unknown,k,p};
@@ -1674,7 +1676,7 @@ function nutTargets(){
   return {k,p,est,w};
 }
 function nutTip(r,t,late){
-  if(!r.items.length)return 'ჩაწერე, რა ჭამე, ყოველი საკვები ცალკე ხაზზე ან მძიმით. მაგ.: 3 კვერცხი, 200გ ქათამი, 2 ნაჭერი პური.';
+  if(!r.items.length)return 'ჩაწერე, რა ჭამე, ყოველი საკვები ცალკე ხაზზე ან მძიმით. მაგ.: 3 კვერცხი, 200გ ქათამი, 2 ნაჭერი პური. თუ ჯამი იცი, პირდაპირ ჩაწერე: 2000 კკალ, 120 გ ცილა.';
   const tips=[];
   if(t.p){const gap=t.p-r.p;
     if(gap>25)tips.push('ცილა აკლია დაახლოებით '+Math.round(gap)+' გ. მაგ.: 200 გ ქათამი ≈ 62 გ, 250 გ ხაჭო ≈ 42 გ, 1 დოზა პროტეინი ≈ 24 გ.');
@@ -1691,7 +1693,7 @@ function nutHTML(txt,compact){
   let h='<div class="nut"><div class="nutrow"><div><b class="num">'+fmt(r.k)+'</b><span>'+(t.k?' / '+fmt(t.k):'')+' კკალ</span><div class="nbar">'+bar(r.k,t.k)+'</div></div>'
    +'<div><b class="num">'+r.p+'</b><span> / '+t.p+' გ ცილა</span><div class="nbar">'+bar(r.p,t.p)+'</div></div></div>';
   if(!compact){
-    if(r.items.length)h+='<div class="nitems">'+r.items.map(x=>'<span>'+esc(x.n)+' <em>'+x.g+' გ · '+x.k+' კკალ · '+x.p+' გ</em></span>').join('')+'</div>';
+    if(r.items.length)h+='<div class="nitems">'+r.items.map(x=>'<span>'+esc(x.n)+' <em>'+[x.g?x.g+' გ':'',x.k?x.k+' კკალ':'',x.p?x.p+' გ ცილა':''].filter(Boolean).join(', ')+'</em></span>').join('')+'</div>';
     h+='<p class="ntip"><i class="ph ph-chef-hat" aria-hidden="true"></i>'+esc(nutTip(r,t,late))+'</p>';
   }
   return h+'</div>';

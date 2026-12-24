@@ -404,7 +404,7 @@ select.inp{appearance:none;-webkit-appearance:none}
     <div class="row" style="flex-wrap:wrap"><label class="btn ghost" for="bkFile" style="cursor:pointer"><i class="ph ph-file-arrow-up"></i>ფაილის არჩევა</label><input type="file" id="bkFile" accept=".json,application/json,text/plain" style="position:absolute;width:1px;height:1px;opacity:0"><button class="btn ghost" data-a="bkload"><i class="ph ph-arrow-counter-clockwise"></i>აღდგენა</button></div>
     <p class="note" id="bkMsg" role="status"></p>
     <h3 class="sh3">ავტომატური ასლები</h3><p class="note">აპი ასლს თვითონ ინახავს: დღეში ერთხელ და ყოველი განახლების წინ. ეს ასლები ამ მოწყობილობაზეა და აპის წაშლისას იკარგება, ამიტომ ფაილიც შეინახე.</p><div id="snapBox" class="log snl"></div>
-    <p class="note">Crimson Protocol, ვერსია 2.2</p>
+    <p class="note">Crimson Protocol, ვერსია 2.2.1</p>
   </div></div>
   </div>
 </section>
@@ -759,6 +759,8 @@ body.nosun .sunw{opacity:0}
 /* iOS blurs whatever sits right under the status bar: installed app keeps its text below that band */
 .app .top{padding-top:calc(34px + env(safe-area-inset-top))}.app .obin{padding-top:calc(32px + env(safe-area-inset-top))}.app .obsun{top:86px}.app .toast{top:calc(104px + env(safe-area-inset-top))}
 .sh3{margin:14px 0 0;font:800 20px/1.1 var(--disp)}.snl small{font-size:12.5px;color:var(--mute)}.snl .btn{width:auto;height:auto;min-height:44px;margin:6px 0;padding:0 14px;font-size:13.5px;color:var(--ink)}.snl span{line-height:1.45;color:var(--ink)}
+
+.stn{margin:6px 0 8px}.st{grid-template-columns:92px minmax(0,1fr) 48px;min-height:46px}.st small{display:block;margin-top:1px;font:400 12.5px/1.3 'CP Text',sans-serif;color:var(--mute);letter-spacing:0}.st u{display:block;height:10px;background:rgba(242,238,230,.14);text-decoration:none}.st u i{height:100%}.st u i.mx{background:var(--red)}
 @media (max-width:359px){.lvrow span{display:none}h1.tt{font-size:46px}.heroT>b{font-size:52px}.ring{right:-70px}.bname,.bhd>span b{font-size:28px}.jrh b{font-size:26px}.seg button{font-size:13px}h2{font-size:21px}.sum div:first-child b{font-size:64px}.penhd b{font-size:27px}.penhd .num{font-size:22px}}
 </style>
 <nav class="tabs" role="tablist" aria-label="განყოფილებები">
@@ -800,7 +802,7 @@ const uid=()=>Date.now()+Math.random();
 const $=id=>document.getElementById(id);
 
 /* ---------- automatic copies: one before every update and one a day, taken before anything is touched ---------- */
-const VER='2.2',SNK='cp27snaps';let snapNote='';
+const VER='2.2.1',SNK='cp27snaps';let snapNote='';
 function snaps(){try{const l=JSON.parse(localStorage.getItem(SNK)||'[]');return Array.isArray(l)?l.filter(x=>x&&x.d&&x.at):[]}catch(e){return []}}
 function snapDays(d){try{const o=JSON.parse(d);return Object.keys(o.days).filter(k=>o.days[k].t).length}catch(e){return 0}}
 function snapSave(raw,why){
@@ -951,7 +953,7 @@ function lateLeft(k){const m=k.slice(0,7);let n=0;for(const x in S.days)if(x.sli
 function weekStart(k){const w=parse(k).getDay();return addD(k,-((w+6)%7))}
 function compute(){
   const T=today(),now=new Date();let xp=0,streak=0,run=0,best=0,earned=0,used=0,fails=0,fx=0,penFails=0,weekFails=0,clears=0;
-  const st={STR:0,VIT:0,INT:0,GOLD:0},status={},qc={},dxp={};rankCache={};applyPlan();let frisat=0,penDone=0,perfect=0;
+  const st={STR:0,VIT:0,INT:0,GOLD:0},stP={STR:0,VIT:0,INT:0,GOLD:0},status={},qc={},dxp={};rankCache={};applyPlan();let frisat=0,penDone=0,perfect=0;
   if(S.p.start<'2020-01-01')S.p.start='2020-01-01';
   let k=S.p.start;
   for(;k<=T;k=addD(k,1)){
@@ -965,6 +967,7 @@ function compute(){
     let s;
     if(d&&d.imm){s='imm';used++}else if(d&&d.sick){s='sick';dx=0}else if(all)s='clear';else if(k===addD(T,-1)&&now.getHours()<LATE_H&&lateLeft(k)>0)s='grace';else s=k<T?'fail':'open';
     status[k]=s;
+    {const cl=s==='clear'||s==='fail'||s==='grace';for(const q of core)if(cl||isDone(q,d))stP[q.st]++;for(const b of cl?BONUS:ALLB)if(cl||bonusDone(b,d))stP[b.st]++}
     if(s==='clear'){clears++;run++;if(run%30===0)earned++;best=Math.max(best,run);const wd=parse(k).getDay();if((planAt(k).a.weak||[]).map(Number).includes(wd))frisat++}
     else if(s==='fail'){fails++;if(planAt(k).a.esc&&status[addD(k,-1)]==='fail')fx++;run=0}
     /* penalty for this day if previous day failed */
@@ -988,7 +991,7 @@ function compute(){
   while(c>=S.p.start&&status[c]&&status[c]!=='fail'&&status[c]!=='open'){if(status[c]==='clear')streak++;c=addD(c,-1)}
   let recentFails=0;for(let i=1;i<=7;i++){if(status[addD(T,-i)]==='fail')recentFails++}
   const yk=addD(T,-1);
-  G={xp,rank:rankFor(xp),lv:Math.floor(xp/1000)+1,streak,best,imm:Math.max(0,earned-used),fails,penFails,weekFails,clears,st,status,
+  G={xp,rank:rankFor(xp),lv:Math.floor(xp/1000)+1,streak,best,imm:Math.max(0,earned-used),fails,penFails,weekFails,clears,st,stP,status,
      penActive:PEN_XP>0&&yk>=S.p.start&&status[yk]==='fail',grace:yk>=S.p.start&&status[yk]==='grace',lock:PEN_XP>0&&recentFails>=3,
      fines:FINE*(fails+fx+(PL.gym&&PEN_XP?weekFails:0)),qc,dxp,frisat,penDone,perfect};
 }
@@ -1479,8 +1482,8 @@ function renderMe(){
   $('lockBox').innerHTML=G.lock?'<div class="shell" style="margin-top:8px"><div class="core lock">ბოლო 7 დღეში 3 ჩავარდნაა. ჯილდოები გაყინულია, სანამ ჩავარდნები არ შემცირდება.</div></div>':'';
   $('sumBox').innerHTML='<div><b>'+G.streak+'</b><span>დღე ზედიზედ</span></div><div><b>'+G.clears+'</b><span>შესრულდა</span></div><div><b>'+G.fails+'</b><span>ჩავარდა</span></div>';
   const lvl=v=>1+Math.floor(v/6);
-  const SL=[['STR','ძალა'],['VIT','ენერგია'],['INT','გონება'],['GOLD','ფინანსები']],sm=Math.max(1,...SL.map(([k])=>G.st[k]));
-  $('statBox').innerHTML=SL.map(([k,l])=>'<div class="st"><span>'+l+'</span><i style="width:'+(G.st[k]/sm*100).toFixed(1)+'%"></i><b class="num">'+lvl(G.st[k])+'</b></div>').join('');
+  const SL=[['STR','ძალა'],['VIT','ენერგია'],['INT','გონება'],['GOLD','ფინანსები']];
+  $('statBox').innerHTML='<p class="note stn">რამდენი გააკეთე შესაძლებელიდან, ბონუსების ჩათვლით.</p>'+SL.map(([k,l])=>{const pc=G.stP[k]?Math.min(100,Math.round(G.st[k]/G.stP[k]*100)):0;return '<div class="st"><span>'+l+'<small>დონე '+lvl(G.st[k])+'</small></span><u><i style="width:'+pc+'%"'+(pc===100?' class="mx"':'')+'></i></u><b class="num">'+pc+'%</b></div>'}).join('');
   const T=today();let h=['ო','ს','ო','ხ','პ','შ','კ'].map(x=>'<em aria-hidden="true">'+x+'</em>').join('');
   const end=addD(T,6-((parse(T).getDay()+6)%7));
   for(let i=34;i>=0;i--){const k=addD(end,-i),dt=parse(k);

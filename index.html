@@ -403,7 +403,7 @@ select.inp{appearance:none;-webkit-appearance:none}
     <label for="bkIn">აღდგენა: ჩასვი ასლის ტექსტი ან აირჩიე ფაილი<textarea class="inp" id="bkIn" rows="3" placeholder="ჩასვი ასლი აქ"></textarea></label>
     <div class="row" style="flex-wrap:wrap"><label class="btn ghost" for="bkFile" style="cursor:pointer"><i class="ph ph-file-arrow-up"></i>ფაილის არჩევა</label><input type="file" id="bkFile" accept=".json,application/json,text/plain" style="position:absolute;width:1px;height:1px;opacity:0"><button class="btn ghost" data-a="bkload"><i class="ph ph-arrow-counter-clockwise"></i>აღდგენა</button></div>
     <p class="note" id="bkMsg" role="status"></p>
-    <p class="note">Crimson Protocol, ვერსია 2.1</p>
+    <p class="note">Crimson Protocol, ვერსია 2.1.1</p>
   </div></div>
   </div>
 </section>
@@ -1439,7 +1439,7 @@ function renderNut(){
   const n=S.p.nut||{};for(const k of ['h','a','k','p']){const el=$('nu_'+k);if(el&&document.activeElement!==el)el.value=n[k]||''}
   if($('nu_sx'))$('nu_sx').value=n.sx||'m';nutTgtShow();
   const T=today();let c=0,K=0,P=0,rows='';
-  for(let i=0;i<7;i++){const k=addD(T,-i),d=S.days[k];const f=d&&d.n&&d.n.food;if(!f||!f.trim())continue;const r=parseFood(f);c++;K+=r.k;P+=r.p}
+  for(let i=0;i<7;i++){const k=addD(T,-i),d=S.days[k];const f=d&&d.n&&d.n.food;if(!f||!f.trim())continue;const r=parseFood(f);if(!r.items.length)continue;c++;K+=r.k;P+=r.p}
   const t=nutTargets();
   $('nutWeek').innerHTML=c?'<div class="nut" style="background:none;box-shadow:none;padding:0"><div class="nutrow"><div><b class="num">'+fmt(K/c)+'</b><span>'+(t.k?' / '+fmt(t.k):'')+' კკალ, საშუალო</span><div class="nbar"><i style="width:'+(t.k?Math.min(100,K/c/t.k*100):0)+'%"></i></div></div><div><b class="num">'+Math.round(P/c)+'</b><span> / '+t.p+' გ ცილა</span><div class="nbar"><i style="width:'+Math.min(100,P/c/t.p*100)+'%"></i></div></div></div></div><p class="note">'+c+' დღე ჩაწერილი 7-დან. '+(P/c<t.p*.8?'ცილა სისტემატურად აკლია: ყოველ კვებაში დაამატე ხორცი, კვერცხი, ხაჭო ან თევზი.':'ცილის მიღება კარგ დონეზეა.')+'</p>'
     :'<p class="note">როცა საღამოს ანგარიშში კვებას ჩაწერ, აქ კვირის საშუალო კალორია და ცილა გამოჩნდება.</p>';
@@ -1700,7 +1700,7 @@ function insights(){
   for(let k=from;k<T;k=addD(k,1)){const s=G.status[k];if(s!=='clear'&&s!=='fail')continue;n++;const d=S.days[k],w=parse(k).getDay();
     wd[w]=wd[w]||[0,0];wd[w][1]++;if(s==='fail')wd[w][0]++;
     const pd=d&&['p1','p2','p3'].every(i=>(d.n[i]||'').trim());const g=pd?plan.y:plan.n;g[1]++;if(s==='clear')g[0]++;
-    if(d&&d.n&&d.n.food&&d.n.food.trim()){const r=parseFood(d.n.food);(d.gym||d.q&&d.q.train?prot.g:prot.o).push(r.p)}}
+    if(d&&d.n&&d.n.food&&d.n.food.trim()){const r=parseFood(d.n.food);if(r.items.length)(d.gym||d.q&&d.q.train?prot.g:prot.o).push(r.p)}}
   if(n<7)return out;
   let worst=null;for(const w in wd){const [f,t]=wd[w];if(t>=3&&f>=2&&(!worst||f/t>worst.r))worst={w:+w,r:f/t,f,t}}
   if(worst)out.push({ic:'ph-calendar-x',t:'ყველაზე ხშირად '+(WD[worst.w].endsWith('ი')?WD[worst.w].slice(0,-1)+'ს':WD[worst.w]+'ს')+' ვარდები ('+worst.t+'-დან '+worst.f+'-ჯერ). ამ დღეს წინასწარ დაგეგმე.'});

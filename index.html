@@ -342,6 +342,7 @@ select.inp{appearance:none;-webkit-appearance:none}
   <div class="grp on">
   <h2>სტატისტიკა</h2>
   <div class="shell"><div class="core"><div class="sum" id="sumBox"></div><div class="stats split" id="statBox"></div></div></div>
+  <h2 id="ypH"></h2><div id="ypBox"></div>
   <button class="btn ghost" data-a="month" style="margin-top:16px;width:100%"><i class="ph ph-calendar-blank"></i>თვის შეჯამება</button>
   <h2>ბოლო 35 დღე</h2>
   <div class="shell"><div class="core"><div class="hist" id="histBox"></div>
@@ -402,7 +403,7 @@ select.inp{appearance:none;-webkit-appearance:none}
     <label for="bkIn">აღდგენა: ჩასვი ასლის ტექსტი ან აირჩიე ფაილი<textarea class="inp" id="bkIn" rows="3" placeholder="ჩასვი ასლი აქ"></textarea></label>
     <div class="row" style="flex-wrap:wrap"><label class="btn ghost" for="bkFile" style="cursor:pointer"><i class="ph ph-file-arrow-up"></i>ფაილის არჩევა</label><input type="file" id="bkFile" accept=".json,application/json,text/plain" style="position:absolute;width:1px;height:1px;opacity:0"><button class="btn ghost" data-a="bkload"><i class="ph ph-arrow-counter-clockwise"></i>აღდგენა</button></div>
     <p class="note" id="bkMsg" role="status"></p>
-    <p class="note">Crimson Protocol, ვერსია 2.0</p>
+    <p class="note">Crimson Protocol, ვერსია 2.1</p>
   </div></div>
   </div>
 </section>
@@ -746,6 +747,13 @@ body.nosun .sunw{opacity:0}
 @media (min-width:640px){.obsun{right:calc(50% - 290px)}.ob.hasart .obsun{right:calc(50% - 90px);transform:translateY(-2px)}}
 @media (max-width:359px){#obC h1{font-size:38px}.ob.hasart #obC h1{font-size:36px}.ob.first #obC h1{font-size:48px}.oc{padding:0 11px;font-size:13.5px}}
 @media (prefers-reduced-motion:reduce){.obsun,.obsun::after,.obpr i{transition:none}#obC.in{animation:none}}
+/* 2.1 questionnaire chapters, ratings, slots */
+.obpr{height:auto;background:none;padding-top:9px}.obpr>div{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.obpr span{height:3px;background:rgba(242,238,230,.18)}.obpr p{display:flex;justify-content:space-between;gap:8px;margin:7px 0 0;font-size:12.5px;color:var(--mute)}.obpr p b{color:var(--ink)}.obpr em{font-style:normal}
+.oar{display:grid}.oar>div{display:grid;gap:9px;padding:13px 0;border-top:1px solid var(--line)}.oar b{font-size:15.5px}.oar span{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.oar button{min-height:44px;background:#1d1d20;font-size:15px;color:var(--mute)}.oar button.f{background:var(--ink);color:#0b0b0c}.oar button[aria-pressed=true]{font-weight:600}
+.oquo{margin:22px 0 0;font:800 24px/1.2 var(--disp)}.oq h4,.slh{margin:18px 0 0;font:600 13px/1.3 'CP Text',sans-serif;color:var(--mute)}.slh{padding:0 0 4px;border-bottom:1px solid var(--line)}.slh:first-child{margin-top:4px}
+.mst{margin-left:6px;padding:2px 6px;border-radius:var(--r);background:var(--red);color:#fff;font:600 11.5px/1.3 'CP Text',sans-serif;white-space:nowrap}
+.yp{display:flex;align-items:center;gap:14px;width:100%;min-height:56px;padding:8px 0;border-top:1px solid var(--line);text-align:left}.yp:first-child{border-top:0}.yp i{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:var(--r);box-shadow:inset 0 0 0 2px #8c8a85;color:transparent;font-size:16px}.yp[aria-pressed=true] i{background:var(--red);box-shadow:none;color:#fff}.yp span{flex:1;font-size:15px}.yp small{display:block;margin-top:2px;font-size:13px;color:var(--mute)}.yp[aria-pressed=true] span{color:var(--mute)}.yp .now{color:#ff9c94}
+.ob input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;text-align:left}.ob textarea.inp{line-height:1.5}
 @media (max-width:359px){.lvrow span{display:none}h1.tt{font-size:46px}.heroT>b{font-size:52px}.ring{right:-70px}.bname,.bhd>span b{font-size:28px}.jrh b{font-size:26px}.seg button{font-size:13px}h2{font-size:21px}.sum div:first-child b{font-size:64px}.penhd b{font-size:27px}.penhd .num{font-size:22px}}
 </style>
 <nav class="tabs" role="tablist" aria-label="განყოფილებები">
@@ -767,7 +775,7 @@ const WD=['კვირა','ორშაბათი','სამშაბათ
 const MON=['იანვარი','თებერვალი','მარტი','აპრილი','მაისი','ივნისი','ივლისი','აგვისტო','სექტემბერი','ოქტომბერი','ნოემბერი','დეკემბერი'];
 const RANK0=[{k:'E',n:'ახალბედა',xp:0},{k:'D',n:'მებრძოლი',xp:15000},{k:'C',n:'ვეტერანი',xp:33000},{k:'B',n:'ელიტა',xp:50000},{k:'A',n:'ლეგენდა',xp:65000},{k:'S',n:'ტიტანი',xp:80000}];
 const MIL=[3,7,14,21,30,50,66,100,150,200,250,300,365];const HOLD=550;
-let PEN_XP=0,WEEK_XP=0,FINE=0,DEBT=0,WGOAL=1,LATE_N=3,SICK_N=3,RANKS=RANK0,BONUS=[];
+let PEN_XP=0,WEEK_XP=0,FINE=0,DEBT=0,PEN_H=21,WGOAL=1,LATE_N=3,SICK_N=3,RANKS=RANK0,BONUS=[];
 const ALLB=[
  {id:'water',ic:'ph-drop',t:'წყალი',d:'2 ლიტრი, ანუ 8 ჭიქა',kind:'count',max:8,step:1,st:'VIT'},
  {id:'med',ic:'ph-flower-lotus',t:'მედიტაცია',d:'10 წუთი',st:'VIT'},
@@ -810,7 +818,32 @@ const HAB=[
  {id:'walk',ic:'ph-sneaker-move',t:'ბევრი სიარული',d:'8,000 ნაბიჯი',st:'STR'},
  {id:'tidy',ic:'ph-broom',t:'წესრიგი სახლში',d:'15 წუთი',st:'VIT'}
 ];
-const STRICT=[{n:'რბილი',d:'სასჯელი არ არის. ჩავარდნა მხოლოდ სერიას წყვეტს.',pen:0,late:5,sick:5},{n:'მკაცრი',d:'ჩავარდნის მეორე დღეს სასჯელი გელის 21:00-მდე.',pen:720,late:3,sick:3},{n:'სასტიკი',d:'უფრო მძიმე სასჯელი და დაგვიანებით დახურვის მხოლოდ 1 შანსი თვეში.',pen:1000,late:1,sick:2}];
+const STRICT=[{n:'რბილი',d:'სასჯელი არ არის. ჩავარდნა მხოლოდ სერიას წყვეტს.',pen:0,late:5,sick:5},{n:'მკაცრი',d:'ჩავარდნის მეორე დღეს სასჯელი გელის, რომელსაც თვითონ აირჩევ.',pen:720,late:3,sick:3},{n:'სასტიკი',d:'მეტი XP იკარგება და დაგვიანებით დახურვის მხოლოდ 1 შანსი თვეში.',pen:1000,late:1,sick:2}];
+/* penalties the player can pick from; x marks what doubles after a second miss in a row */
+const PENS=[
+ {id:'train',ic:'ph-lightning',t:'დამატებითი ვარჯიში',ask:1,d:(m)=>m+' წუთი'},
+ {id:'walk',ic:'ph-sneaker-move',t:'სიარული ტელეფონის გარეშე',ask:1,d:(m)=>m+' წუთი'},
+ {id:'read',ic:'ph-books',t:'დამატებითი კითხვა',d:(m,x)=>10*x+' გვერდი'},
+ {id:'work',ic:'ph-briefcase',t:'გადადებული საქმე',d:(m,x)=>30*x+' წუთი იმაზე, რასაც გაურბოდი'},
+ {id:'clean',ic:'ph-broom',t:'დალაგება',d:(m,x)=>20*x+' წუთი'},
+ {id:'screen',ic:'ph-device-mobile-slash',t:'ეკრანის გარეშე',d:(m,x)=>2*x+' საათი ზედიზედ, ტელეფონი სხვა ოთახში'},
+ {id:'food',ic:'ph-carrot',t:'ჯანსაღი კვება',d:()=>'ტკბილისა და ფასტფუდის გარეშე'},
+ {id:'write',ic:'ph-pencil-line',t:'წერილობითი ანალიზი',d:()=>'რატომ ჩავარდა დღე და რა შეიცვლება ხვალ'},
+ {id:'tell',ic:'ph-chat-circle-text',t:'აღიარება',d:(m,x,a)=>'მისწერე, რომ ჩავარდი: '+(a.wit||'მეგობარს')}
+];
+const FTO=[['debt','ვალის დასაფარად'],['save','დანაზოგში'],['give','ქველმოქმედებაში'],['pal','მეგობარს']];
+const OBST=[
+ {id:'mot',t:'მოტივაცია მალე ქრება',tip:'მოტივაციას ნუ დაელოდები. დაიწყე ყველაზე პატარა ქვესტით.'},
+ {id:'time',t:'დრო არ მყოფნის',tip:'ჯერ მთავარი ქვესტი, მერე დანარჩენი. დრო ასე უფრო ყოფნის.'},
+ {id:'phone',t:'ტელეფონი და სოცქსელი',tip:'სანამ პირველ ქვესტს დაასრულებ, ტელეფონი სხვა ოთახში დატოვე.'},
+ {id:'sleep',t:'ცუდი ძილი და დაღლა',tip:'დღევანდელი გამარჯვება წუხანდელი ძილით იწყება. დღეს დროულად დაწექი.'},
+ {id:'many',t:'ბევრს ერთად ვიწყებ',tip:'ერთდროულად ერთი ქვესტი. სია თავისით დაპატარავდება.'},
+ {id:'perf',t:'ერთი ჩავარდნა და ყველაფერს ვტოვებ',tip:'ერთი ცუდი დღე გეგმას არ აუქმებს. მთავარია, მეორე არ მოჰყვეს.'},
+ {id:'alone',t:'არავინ მაკონტროლებს',tip:'დღეს ვინმეს უთხარი, რას აპირებ. დაპირების დარღვევა უფრო ძნელია.'},
+ {id:'plan',t:'არ ვიცი, საიდან დავიწყო',tip:'არ იფიქრო მთელ გეგმაზე. გახსენი სია და პირველი პუნქტი გააკეთე.'}
+];
+const AREAS=[['health','ჯანმრთელობა'],['money','ფული'],['career','საქმე'],['mind','ცოდნა'],['people','ურთიერთობები'],['calm','სიმშვიდე']];
+const SLOT=['დილა','დღე','საღამო','მთელი დღე'];
 const REP=[['sp','ხარჯი',['sp']],['food','კვება',['food']],['j','ჟურნალი',['j1','j2','j3']]];
 const icS=(x,d)=>/^ph-[a-z-]+$/.test(x||'')?x:d,ymS=x=>/^\d{4}-\d\d$/.test(x||'')?x:'';
 function gen(a){
@@ -825,7 +858,10 @@ function gen(a){
   if(a.week!==false)q.push({id:'week',ic:'ph-crown-simple',t:'კვირის ბოსი',d:'კვირის შეჯამება და 3 მიზანი',kind:'week',st:'INT',f:['w1','w2','w3'],days:[0],min:20});
   const rp=REP.filter(r=>(a.rep||[]).includes(r[0]));
   if(rp.length){const n=rp.map(r=>r[0]==='j'?'3 ხაზი ჟურნალში':r[1]);q.push({id:'eve',ic:'ph-moon-stars',t:'საღამოს ანგარიში',d:(n.length>1?n.slice(0,-1).join(', ')+' და '+n[n.length-1]:n[0]),kind:'eve',st:'GOLD',f:rp.flatMap(r=>r[2]),min:10})}
-  let sum=0;for(const w of ALLD){let n=50;for(const x of q)if(!x.days||x.days.includes(w))n+=20*(x.weak&&x.weak.includes(w)?1.5:1);sum+=n}
+  if(a.v===2){const e=(a.day||{}).e??1,ts=(a.day||{}).tr??2,sl={plan:0,train:ts,pull:e,esp:e===2?2:0,read:2,junk:3,smoke:3,alco:3,phone:3,walk:3,wake:0,sleep:2,tidy:1,week:2,eve:2};
+    for(const x of q){const t=(a.tasks||[]).find(y=>String(y.id).replace(/\W/g,'')===x.id);x.sl=Math.max(0,Math.min(3,nu(t?t.sl??e:sl[x.id]??1)));if(a.main===x.id)x.main=1}
+    q.forEach((x,i)=>x.o=x.sl*100+i+(x.id==='eve'?90:x.id==='sleep'?95:0));q.sort((m,n)=>m.o-n.o)}
+  let sum=0;for(const w of ALLD){let n=50;for(const x of q)if(!x.days||x.days.includes(w))n+=20*Math.max(x.weak&&x.weak.includes(w)?1.5:1,x.main?1.5:1);sum+=n}
   const g=a.goals||[],has=x=>g.includes(x),bs=[],wt=a.weight||{};
   if(has('debt')&&nu(a.debt&&a.debt.amt)>0)bs.push({k:'debt',amt:nu(a.debt.amt),by:ymS(a.debt.by)});
   if(has('income'))bs.push({k:'income'});
@@ -842,22 +878,33 @@ function applyPlan(){
   DEBT=B.debt?B.debt.amt:0;WGOAL=B.weight?B.weight.d:1;
   const xs=ps.length?planOf(ps[0]).xs:1,cq=PL.q.find(x=>x.id==='pull');
   RANKS=RANK0.map((r,i)=>({...r,xp:xs===1?r.xp:Math.round(r.xp*xs/500)*500,pull:cq?cq.maxes[i]:0}));
-  PEN_XP=Math.round(PL.st.pen*xs/10)*10;WEEK_XP=PL.st.pen?Math.round(200*xs/10)*10:0;FINE=nu(PL.a.fine);LATE_N=PL.st.late;SICK_N=PL.st.sick;
+  PEN_XP=Math.round(PL.st.pen*xs/10)*10;WEEK_XP=PL.st.pen?Math.round(200*xs/10)*10:0;FINE=nu(PL.a.fine);PEN_H=nu(PL.a.penH)||21;LATE_N=PL.st.late;SICK_N=PL.st.sick;
   BONUS=ALLB.filter(b=>PL.bonus.includes(b.id));
 }
 function ensurePlan(){if(!(S.p.plans&&S.p.plans.length)&&S0PRE)S.p.plans=[{from:'2020-01-01',a:JSON.parse(JSON.stringify(S0PRE))}];applyPlan();return !!(S.p.plans&&S.p.plans.length)}
 function coreFor(k,d){
   const w=parse(k).getDay(),P=planAt(k),out=[];
   for(const q of P.q){if(q.days&&!q.days.includes(w))continue;
-    if(q.id==='train'){const x=q.weak.includes(w)?1.5:1;
-      out.push(d&&d.uni?{...q,ic:'ph-house-line',t:'ჩანაცვლებითი ვარჯიში',d:'30 წუთი სახლში',x}:{...q,t:q.by[w],d:q.d+(x>1?', XP ×1.5':''),x})}
+    if(q.id==='train'){const x=q.weak.includes(w)||q.main?1.5:1;
+      out.push(d&&d.uni?{...q,ic:'ph-house-line',t:'ჩანაცვლებითი ვარჯიში',d:'30 წუთი სახლში',x}:{...q,t:q.by[w],d:q.d+(q.weak.includes(w)?', XP ×1.5':''),x})}
     else if(q.id==='pull')out.push({...q,max:q.maxes[Math.max(0,RANKS.findIndex(r=>r.k===rankAt(k).k))]});
     else if(q.id==='esp')out.push({...q,d:q.dBy&&q.dBy[w]||q.d});
     else if(q.id==='read'){const cb=curBook();out.push({...q,d:q.pg+' გვერდი'+(cb?'. '+cb.t+': '+(+cb.at||0)+'/'+cb.pg:'')})}
     else out.push(q)}
+  for(const q of out)if(q.main&&!q.x)q.x=1.5;
   return out;
 }
-function penItems(){const has=i=>PL.q.some(q=>q.id===i);return [
+function penRow(k){return !!(G0&&G0[addD(k,-1)]==='fail'&&G0[addD(k,-2)]==='fail')}
+function penItems(k){k=k||today();const a=planAt(k).a;return Array.isArray(a.pen)?penItemsFrom(a,a.esc&&penRow(k)?2:1):penOld()}
+function penItemsFrom(a,x){x=x||1;
+  const m=Math.min(60,(nu(a.penM)||20)*x),out=[];
+  for(const id of a.pen){const p=PENS.find(y=>y.id===id);if(p)out.push([p.id,p.ic,p.t,p.d(m,x,a)])}
+  if(String(a.penOwn||'').trim())out.push(['own','ph-gavel',String(a.penOwn).trim(),'შენი წესი']);
+  if(nu(a.fine)>0){const f=FTO.find(y=>y[0]===a.fineTo);out.push(['fine','ph-coins','ჯარიმა '+(f?f[1]:'დანაზოგში'),'გადარიცხე '+nu(a.fine)*x+' ₾'])}
+  return out}
+const penOk=(k,pd)=>penItems(k).every(i=>pd&&pd[i[0]]);
+let G0=null;
+function penOld(){const has=i=>PL.q.some(q=>q.id===i);return [
   ['a','ph-lightning',PL.td?'დამატებითი ვარჯიში':'სწრაფი სიარული','30 წუთი'],
   ['b','ph-books',has('read')?'კითხვა ორმაგად':'კითხვა',(has('read')?PL.q.find(q=>q.id==='read').pg*2:10)+' გვერდი'],
   ['c','ph-carrot','ჯანსაღი კვება','მკაცრად, მთელი დღე'],
@@ -881,7 +928,7 @@ const LATE_H=10;
 function lateLeft(k){const m=k.slice(0,7);let n=0;for(const x in S.days)if(x.slice(0,7)===m&&S.days[x].late)n++;return Math.max(0,LATE_N-n)}
 function weekStart(k){const w=parse(k).getDay();return addD(k,-((w+6)%7))}
 function compute(){
-  const T=today(),now=new Date();let xp=0,streak=0,run=0,best=0,earned=0,used=0,fails=0,penFails=0,weekFails=0,clears=0;
+  const T=today(),now=new Date();let xp=0,streak=0,run=0,best=0,earned=0,used=0,fails=0,fx=0,penFails=0,weekFails=0,clears=0;
   const st={STR:0,VIT:0,INT:0,GOLD:0},status={},qc={},dxp={};rankCache={};applyPlan();let frisat=0,penDone=0,perfect=0;
   if(S.p.start<'2020-01-01')S.p.start='2020-01-01';
   let k=S.p.start;
@@ -897,12 +944,12 @@ function compute(){
     if(d&&d.imm){s='imm';used++}else if(d&&d.sick){s='sick';dx=0}else if(all)s='clear';else if(k===addD(T,-1)&&now.getHours()<LATE_H&&lateLeft(k)>0)s='grace';else s=k<T?'fail':'open';
     status[k]=s;
     if(s==='clear'){clears++;run++;if(run%30===0)earned++;best=Math.max(best,run);const wd=parse(k).getDay();if((planAt(k).a.weak||[]).map(Number).includes(wd))frisat++}
-    else if(s==='fail'){fails++;run=0}
+    else if(s==='fail'){fails++;if(planAt(k).a.esc&&status[addD(k,-1)]==='fail')fx++;run=0}
     /* penalty for this day if previous day failed */
     const pk=addD(k,-1);
     if(PEN_XP&&pk>=S.p.start&&status[pk]==='fail'){
-      const pd=d&&d.pen||{},ok=['a','b','c','d'].every(i=>pd[i]);
-      const over=k<T||(k===T&&now.getHours()>=21);
+      G0=status;const pd=d&&d.pen||{},ok=penOk(k,pd);
+      const over=k<T||(k===T&&now.getHours()>=PEN_H);
       if(!ok&&over){penFails++;dx-=PEN_XP}else if(ok)penDone++
     }
     /* weekly gym quest closes on Sunday */
@@ -911,6 +958,7 @@ function compute(){
       if(planAt(k).gym&&g<planAt(k).gym.n&&weekStart(k)>=S.p.start){weekFails++;dx-=WEEK_XP}
       if(weekStart(k)>=S.p.start){let pf=true;for(let i=0;i<7;i++)if(status[addD(weekStart(k),i)]!=='clear')pf=false;if(pf)perfect++}
     }
+    for(const id in S.p.pd||{})if(S.p.pd[id]===k)dx+=300;
     dxp[k]=dx;xp=Math.max(0,xp+dx);
   }
   /* streak: back from today (today counts only if cleared) */
@@ -920,7 +968,7 @@ function compute(){
   const yk=addD(T,-1);
   G={xp,rank:rankFor(xp),lv:Math.floor(xp/1000)+1,streak,best,imm:Math.max(0,earned-used),fails,penFails,weekFails,clears,st,status,
      penActive:PEN_XP>0&&yk>=S.p.start&&status[yk]==='fail',grace:yk>=S.p.start&&status[yk]==='grace',lock:PEN_XP>0&&recentFails>=3,
-     fines:FINE*(fails+weekFails),qc,dxp,frisat,penDone,perfect};
+     fines:FINE*(fails+fx+(PL.gym&&PEN_XP?weekFails:0)),qc,dxp,frisat,penDone,perfect};
 }
 
 /* ---------- achievements ---------- */
@@ -964,7 +1012,8 @@ function checkAch(){
   return fresh;
 }
 function title(){let best=null,bt=0;for(const a of ACH){const t=S.p.ach&&S.p.ach[a.id];if(t&&t>=bt){bt=t;best=a}}return best}
-function sysMsg(){
+function sysMsg(){return toneMsg()}
+function sysMsg0(){
   const T=today(),y=addD(T,-1),ys=G.status[y],w=parse(T).getDay();
   if(S.p.start>T)return 'სავარჯიშო რეჟიმი. ნამდვილი თამაში '+dDat(S.p.start)+' იწყება. გამოსცადე სისტემა, სანამ ის გამოგცდის.';
   if(G.grace)return 'ჯერ გუშინდელს მიხედე, მერე დღევანდელი ქვესტი.';
@@ -977,6 +1026,18 @@ function sysMsg(){
   if(ys==='clear')return 'გუშინ ქვესტი შეასრულე. დღესაც იგივე სიმკაცრით.';
   return 'ახალი დღე, ახალი ქვესტი. 23:59-მდე ყველაფერი შენზეა.';
 }
+function toneMsg(){
+  const a=PL.a,T=today(),m=sysMsg0();if(a.v!==2||S.p.start>T||G.grace)return m;
+  const y=G.status[addD(T,-1)],w=parse(T).getDay(),wk=(a.weak||[]).map(Number).includes(w),n=parse(T).getDate(),s=G.streak,t=a.tone||'hard',pick=(h,c,f)=>({hard:h,calm:c,fun:f})[t]||h;
+  if(G.lock)return pick('ბოლო 7 დღეში 3 ჩავარდნაა. ჯილდოები გაყინულია.','ბოლო კვირა რთული იყო. ჯილდოები დროებით გაჩერებულია, ჯერ ერთი დღე დახურე.','ბოლო კვირაში 3:0 დივანმა მოიგო. ჯილდოები საყინულეშია.');
+  if(G.penActive)return pick('გუშინ ჩავარდი. სისტემა არაფერს ივიწყებს.','გუშინ არ გამოვიდა. დღეს ახალი დღეა, ნაბიჯ-ნაბიჯ.','გუშინ დივანმა მოიგო. დღეს რევანშია.');
+  if(wk&&(a.why||'').trim())return pick('შენი რთული დღეა. გაიხსენე, რატომ დაიწყე: ','დღეს შენთვის რთული დღეა ხოლმე. შენი მიზეზი: ','დივანი უკვე გელოდება. მაგრამ შენ თქვი: ')+'„'+a.why.trim()+'“.';
+  if(w===0||w===1||wk)return m;
+  const tips=OBST.filter(o=>(a.past||[]).includes(o.id));
+  if(n%3===0&&tips.length)return tips[Math.floor(n/3)%tips.length].tip;
+  if(n%3===1&&(a.year||'').trim())return 'შენი მიზანი: „'+a.year.trim()+'“.';
+  if(y==='clear'&&s>=2)return s+pick(' დღე ზედიზედ. ჯაჭვი დღეს ნუ გაწყდება.',' დღე ზედიზედ. ასე გააგრძელე, მშვიდად.',' დღე ზედიზედ. დივანი ნერვიულობს.');
+  return pick('ახალი დღე, ახალი ქვესტი. 23:59-მდე ყველაფერი შენზეა.','ახალი დღე დაიწყო. პირველი პატარა ნაბიჯი საკმარისია.','ახალი დღე, ძველი მტრები. წავედით.')}
 function weekStats(T){
   const ws=weekStart(T);let cl=0,xp=0,fl=0,sp=0,gy=0,n=0;
   for(let i=0;i<7;i++){const k=addD(ws,i);if(k>T)break;if(k<S.p.start)continue;n++;const s=G.status[k],d=S.days[k];
@@ -1048,7 +1109,7 @@ function tick(){
   const n=new Date(),end=new Date(n);end.setHours(23,59,59,999);
   let tgt=end,lbl='ქვესტი იხურება';
   const pd=day(today()).pen||{};
-  if(G&&G.penActive&&!['a','b','c','d'].every(i=>pd[i])&&n.getHours()<21){tgt=new Date(n);tgt.setHours(21,0,0,0);lbl='სასჯელი იხურება'}
+  if(G&&G.penActive&&!penOk(today(),pd)&&n.getHours()<PEN_H){tgt=new Date(n);tgt.setHours(PEN_H,0,0,0);lbl='სასჯელი იხურება'}
   const s=Math.max(0,Math.floor((tgt-n)/1000));
   const txt=pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60);
   $('hClock').textContent=txt;$('hClockLbl').textContent=lbl;
@@ -1059,7 +1120,7 @@ function tick(){
   if(lastDay!==today()){lastDay=today();render(true)}
 }
 let lastDay=today(),lastH21=phase(new Date().getHours());
-function phase(x){return x>=21?2:x>=LATE_H?1:0}
+function phase(x){return x>=PEN_H?2:x>=LATE_H?1:0}
 
 /* ---------- render: day ---------- */
 function qRow(q,d,isB){
@@ -1077,7 +1138,7 @@ function qRow(q,d,isB){
   }
   const ex=!!q.f,op=ex&&isOpen(q.id,done);
   const attr=ex?' data-a="exp" data-id="'+q.id+'" role="button" tabindex="0" aria-expanded="'+op+'" aria-controls="qx_'+q.id+'"':q.kind==='count'?'':' data-a="tog" data-id="'+q.id+'" data-b="'+(isB?1:0)+'"'+(!isB&&!done?' data-hold="1"':'');
-  let h='<div class="q'+(done?' done':'')+(op?' exp-open':'')+'"'+attr+'><div class="qi"><i class="ph '+q.ic+'"></i></div><div class="qt"><b>'+esc(q.t)+'</b><span>'+esc(q.d)+'<em class="xp">+'+xpv+'</em></span></div>'+right+(ex?'<i class="ph ph-caret-down chev" aria-hidden="true"></i>':'')+'</div>';
+  let h='<div class="q'+(done?' done':'')+(op?' exp-open':'')+'"'+attr+'><div class="qi"><i class="ph '+q.ic+'"></i></div><div class="qt"><b>'+esc(q.t)+(q.main?' <em class="mst">მთავარი</em>':'')+'</b><span>'+esc(q.d)+'<em class="xp">+'+xpv+'</em></span></div>'+right+(ex?'<i class="ph ph-caret-down chev" aria-hidden="true"></i>':'')+'</div>';
   if(!ex)return h;
   const h0=h;h='';
   if(q.kind==='week'){
@@ -1111,12 +1172,12 @@ function renderPen(){
   const T=today(),d=day(T),box=$('penBox');
   if(G.grace){const l=lateLeft(addD(T,-1));box.innerHTML='<div class="late"><div><b>გუშინდელი დღე ჯერ ღიაა</b><p>თუ ყველაფერი გააკეთე და მონიშვნა დაგავიწყდა, დახურე '+LATE_H+':00-მდე. მერე ჩავარდნად ჩაითვლება. ამ თვეში დარჩა '+l+' ასეთი შანსი.</p></div><button class="btn" data-a="late">გუშინდელის დახურვა</button></div>';return}
   if(!G.penActive){box.innerHTML='';return}
-  const pd=d.pen||{},ok=['a','b','c','d'].every(i=>pd[i]),late=new Date().getHours()>=21;
+  const pd=d.pen||{},ok=penOk(T,pd),late=new Date().getHours()>=PEN_H;
   const items=penItems();
-  let h='<div class="pen"><div class="core"><div class="penhd"><div><b>სასჯელი</b><p>'+(ok?'სასჯელი მოხდილია. სისტემა თვალს გადევნებს.':late?'სასჯელი ვერ მოიხადე: −'+PEN_XP+' XP, სერია განულდა.':'გუშინ ქვესტი ჩავარდა. სასჯელი 21:00-მდე უნდა მოიხადო.')+'</p></div>'+(ok||late?'':'<span class="num" id="penClock">--:--:--</span>')+'</div></div>';
+  let h='<div class="pen"><div class="core"><div class="penhd"><div><b>სასჯელი</b><p>'+(ok?'სასჯელი მოხდილია. სისტემა თვალს გადევნებს.':late?'სასჯელი ვერ მოიხადე: −'+PEN_XP+' XP, სერია განულდა.':'გუშინ ქვესტი ჩავარდა. სასჯელი '+PEN_H+':00-მდე უნდა მოიხადო.')+(PL.a.why&&!ok&&!late?' შენი მიზეზი: „'+esc(PL.a.why.trim())+'“.':'')+'</p></div>'+(ok||late?'':'<span class="num" id="penClock">--:--:--</span>')+'</div></div>';
   h+='<div class="core" style="margin-top:5px;padding:4px 0;background:#101013">'+items.map(([id,ic,t,ds])=>{
     const on=!!pd[id];
-    return '<div class="q'+(on?' done':'')+'"'+(late&&!ok?'':' data-a="pen" data-id="'+id+'"')+'><div class="qi"><i class="ph '+ic+'"></i></div><div class="qt"><b>'+t+'</b><span>'+ds+'</span></div><button class="ck" data-a="pen" data-id="'+id+'" aria-pressed="'+on+'" aria-label="'+t+'"'+(late&&!ok?' disabled':'')+'><i class="ph ph-check"></i></button></div>'}).join('')+'</div>';
+    return '<div class="q'+(on?' done':'')+'"'+(late&&!ok?'':' data-a="pen" data-id="'+id+'"')+'><div class="qi"><i class="ph '+ic+'"></i></div><div class="qt"><b>'+esc(t)+'</b><span>'+esc(ds)+'</span></div><button class="ck" data-a="pen" data-id="'+id+'" aria-pressed="'+on+'" aria-label="'+esc(t)+'"'+(late&&!ok?' disabled':'')+'><i class="ph ph-check"></i></button></div>'}).join('')+'</div>';
   if(!ok)h+='<div class="core penbad" style="margin-top:5px;padding:12px 16px;background:#101013"><i class="ph ph-lock-simple" style="font-size:20px;color:var(--red2)"></i>დღეს აკრძალულია: '+esc(PL.a.ban||'სერიალები და სოცქსელი')+'.</div>';
   box.innerHTML=h+'</div>';
 }
@@ -1138,7 +1199,7 @@ function renderDay(){
   $('dayChips').innerHTML=ch;
   const coreXp=core.reduce((a,q)=>a+20*(q.x||1),0)+50;
   $('coreXp').textContent=n+'/'+core.length+', +'+coreXp+' XP';
-  $('coreList').innerHTML=core.map(q=>qRow(q,d,false)).join('');
+  $('coreList').innerHTML=core.map((q,i)=>(q.sl!=null&&(!i||core[i-1].sl!==q.sl)?'<div class="slh">'+SLOT[q.sl]+'</div>':'')+qRow(q,d,false)).join('');
   $('bonusList').innerHTML=BONUS.map(q=>qRow(q,d,true)).join('');
   const ws=weekStart(T);let g=0;const marks=[];
   for(let i=0;i<7;i++){const dd=S.days[addD(ws,i)];if(dd&&dd.gym)g++}
@@ -1410,6 +1471,9 @@ function renderMe(){
     return '<div class="rk '+cls+'"><b>'+r.k+'</b><div><span>'+sub+'</span>'+(i===0?(r.pull?'<span>'+esc(PL.a.cnt.t)+': '+r.pull+'</span>':''):'<input class="inp" id="rw_'+r.k+'" data-rw="'+r.k+'" placeholder="ჯილდო '+r.k+' რანგზე" aria-label="ჯილდო '+r.k+' რანგზე" value="'+esc(S.p.rw[r.k])+'"'+(G.lock?' disabled':'')+'>')+'</div></div>'}).join('')
    +(B.debt?'<div class="rk"><b><i class="ph ph-skull"></i></b><div><span>ვალის ბოსის ყოველი ფაზა</span><input class="inp" id="rw_debt" data-rw="debt" placeholder="პატარა ჯილდო" aria-label="ჯილდო ვალის ფაზაზე" value="'+esc(S.p.rw.debt)+'"></div></div>':'')
    +(B.weight?'<div class="rk"><b><i class="ph ph-scales"></i></b><div><span>წონის ბოსის ყოველი მეოთხედი</span><input class="inp" id="rw_weight" data-rw="weight" placeholder="პატარა ჯილდო" aria-label="ჯილდო წონის ფაზაზე" value="'+esc(S.p.rw.weight)+'"></div></div>':'');
+  const yp=(PL.a.plans||[]).slice().sort((x,y)=>x.q-y.q),pdn=S.p.pd||{},cq=Math.floor(new Date().getMonth()/3)+1,py=(()=>{const [y,m]=S.p.start.split('-').map(Number);return m>=11?y+1:y})(),iny=new Date().getFullYear()===py;
+  $('ypH').hidden=$('ypBox').hidden=!yp.length;$('ypH').innerHTML=py+' წლის გეგმები <span>'+yp.filter(x=>pdn[x.id]).length+'/'+yp.length+'</span>';
+  $('ypBox').innerHTML=yp.map(x=>{const q=Math.max(1,Math.min(4,nu(x.q))),dn=pdn[x.id];return '<button class="yp" data-a="yp" data-id="'+esc(x.id)+'" aria-pressed="'+!!dn+'"><span>'+esc(x.t)+'<small'+(!dn&&iny&&q<=cq?' class="now"':'')+'>'+(dn?'შესრულდა '+dDat(dn):iny&&q<cq?'ვადა გავიდა: '+QT[q-1]:iny&&q===cq?'ახლა: '+QT[q-1]:QT[q-1])+', +300 XP</small></span><i class="ph ph-check" aria-hidden="true"></i></button>'}).join('');
   $('planNote').textContent=PL.q.length+' ქვესტი, '+PL.bs.length+' ბოსი, რეჟიმი: '+PL.st.n+'. ცვლილება ხვალიდან ამოქმედდება, გასული დღეები არ შეიცვლება.';
   $('startDate').value=S.p.start;
   const locked=T>=(PL.a.lock||'')&&S.p.start<T;$('startDate').disabled=locked;
@@ -1440,7 +1504,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-hold]'))e
 document.addEventListener('focusout',e=>{if(pendingWin&&e.target.dataset&&e.target.dataset.n){setTimeout(()=>{if(pendingWin&&!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.n)){pendingWin=false;celebrate()}},250)}});
 function celebrate(){
   const T=today();if(G.status[T]!=='clear')return;const s=G.streak,xp=G.dxp[T]||0,w=$('win'),n=$('winN');
-  $('winP').textContent='+'+fmt(xp)+' XP'+(MIL.includes(s)?'. ეტაპი: '+s+' დღე':'');
+  $('winP').textContent='+'+fmt(xp)+' XP'+(MIL.includes(s)?'. ეტაპი: '+s+' დღე':'')+(s&&!G.lock&&s%30===0&&PL.a.r30?'. ჯილდო: '+PL.a.r30:s&&!G.lock&&s%7===0&&PL.a.r7?'. ჯილდო: '+PL.a.r7:'');
   w.classList.add('on');buzz([15,40,15,40,60]);setTimeout(()=>$('winX').focus({preventScroll:true}),60);
   const from=Math.max(0,s-1),t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:700;
   const step=t=>{const k=dur?Math.min(1,(t-t0)/dur):1;n.textContent=k<1?from:s;if(k<1)requestAnimationFrame(step);else{n.classList.remove('bump');void n.offsetWidth;n.classList.add('bump')}};
@@ -1727,72 +1791,111 @@ function shelfHTML(){
 }
 
 /* ---------- questionnaire: builds the plan. The sun comes out of eclipse as the answers fill in ---------- */
-let OA=null,OI=0,OE=false,OBR='ჯიმი',OSP=[],OT={days:ALLD.slice(),st:'INT'},OERR='';
+let OA=null,OI=0,OE=false,OBR='ჯიმი',OSP=[],OT={days:ALLD.slice(),st:'INT',sl:1},OERR='',OPQ=1;
 const DS=['კვ','ორ','სა','ოთ','ხუ','პა','შა'],WO=[1,2,3,4,5,6,0];
 const SPORT={'ჯიმი':'ph-barbell','საბრძოლო სპორტი':'ph-boxing-glove','სირბილი':'ph-person-simple-run','ფეხბურთი':'ph-soccer-ball','კალათბურთი':'ph-basketball','ცურვა':'ph-person-simple-swim','ველოსიპედი':'ph-bicycle','იოგა':'ph-person-simple-tai-chi','ვარჯიში სახლში':'ph-house-line'};
 const AREA=[['GOLD','საქმე და ფული'],['INT','გონება'],['STR','სხეული'],['VIT','ენერგია']];
 const OBK='cp27ob';
-function obNew(){return {name:'',goals:[],debt:{amt:'',by:''},income:{from:'',to:''},weight:{now:'',goal:'',h:'',a:'',sx:'m'},save:{t:'',now:'',to:'',by:''},custom:{t:'',u:'',to:''},train:{days:{},min:'60'},weak:[],busy:'',cnt:{t:'',n:''},gym:{t:'',n:''},lifts:false,tasks:[],lang:{t:'',min:'15'},read:'',habits:[],bonus:[],plan:true,week:true,rep:['sp','food','j'],strict:1,fine:'',ban:'',rw:{},start:today()}}
+function obNew(){return {name:'',goals:[],debt:{amt:'',by:''},income:{from:'',to:''},weight:{now:'',goal:'',h:'',a:'',sx:'m'},save:{t:'',now:'',to:'',by:''},custom:{t:'',u:'',to:''},train:{days:{},min:'60'},weak:[],busy:'',cnt:{t:'',n:''},gym:{t:'',n:''},lifts:false,tasks:[],lang:{t:'',min:'15'},read:'',habits:[],bonus:[],plan:true,week:true,rep:['sp','food','j'],strict:1,fine:'',fineTo:'',ban:'',rw:{},start:today(),v:2,occ:'',year:'',why:'',area:{},past:[],plans:[],day:{up:'07:30',down:'23:30',ws:'',we:'',wd:[1,2,3,4,5],e:0,tr:2},main:'',pen:['write'],penM:'20',penOwn:'',penH:21,esc:false,wit:'',tone:'hard',r7:'',r30:'',src:[],wbad:[]}}
 function oget(p){return p.split('.').reduce((o,k)=>o==null?o:o[k],OA)}
 function oset(p,v){const ks=p.split('.'),l=ks.pop();let o=OA;for(const k of ks)o=o[k]=o[k]||{};o[l]=v;try{if(!OE)localStorage.setItem(OBK,JSON.stringify({a:OA,i:OI}))}catch(e){}}
 const oin=(p,l,ph,x)=>'<label class="of"><span>'+l+'</span><input class="inp" data-o="'+p+'" value="'+esc(oget(p))+'" placeholder="'+(ph||'')+'" '+(x||'inputmode="decimal"')+'></label>';
 const oopt=(on,act,t,d,ic)=>'<button class="oo" aria-pressed="'+!!on+'" '+act+'>'+(ic?'<i class="ph '+ic+' oic" aria-hidden="true"></i>':'')+'<span><b>'+t+'</b>'+(d?'<small>'+d+'</small>':'')+'</span><i class="ph ph-check okk" aria-hidden="true"></i></button>';
 const ochip=(on,act,t)=>'<button class="oc" aria-pressed="'+!!on+'" '+act+'>'+t+'</button>';
 function omon(p,l){const s=(OA.start||today()).slice(0,7);let h='<option value="">ვადის გარეშე</option>';for(let i=1;i<=48;i++){const m=ymAdd(s,i-1);h+='<option value="'+m+'"'+(oget(p)===m?' selected':'')+'>'+MON[+m.slice(5)-1]+' '+m.slice(0,4)+'</option>'}return '<label class="of"><span>'+l+'</span><select class="inp" data-o="'+p+'">'+h+'</select></label>'}
+const otext=(p,l,ph,n)=>'<label class="of"><span>'+l+'</span><textarea class="inp" rows="3" data-o="'+p+'" placeholder="'+(ph||'')+'" maxlength="'+(n||160)+'">'+esc(oget(p))+'</textarea></label>';
+const ochips=(p,l,multi)=>'<div class="ocs">'+l.map(([v,t])=>ochip(multi?(oget(p)||[]).includes(v):String(oget(p))===String(v),'data-a="'+(multi?'obt':'obs')+'" data-p="'+p+'" data-v="'+v+'"'+(multi?'':' data-tg="1"'),t)).join('')+'</div>';
+const oyr=()=>{const [y,m]=(OA.start||today()).split('-').map(Number);return m>=11?y+1:y};
+const hm=t=>{const [a,b]=String(t||'').split(':').map(Number);return isFinite(a)?a*60+(b||0):null};
+/* free minutes on a weekday: awake time minus work and three hours for meals, travel and rest */
+function ofree(w){const d=OA.day,u=hm(d.up),n=hm(d.down);if(u==null||n==null)return null;let f=(n>u?n:n+1440)-u-180;const a=hm(d.ws),b=hm(d.we);if(a!=null&&b!=null&&(d.wd||[]).includes(w))f-=(b>a?b:b+1440)-a;return Math.max(0,f)}
+const ohr=m=>{m=Math.round(m);return m<60?m+' წუთი':(Math.round(m/30)/2)+' საათი'};
+/* tasks suggested from the answers so far */
+function osug(){
+  const A=OA.area,low=k=>A[k]&&A[k]<=2,g=ogoal,p=x=>OA.past.includes(x),o=[],add=(id,t,min,st,why,days,sl)=>{if(!o.some(x=>x.id===id))o.push({id,t,min,st,why,days:days||ALLD,sl:sl??1})},wk=[1,2,3,4,5];
+  if(g('income')){if(OA.src.includes('job'))add('s_job','ახალი სამსახურის ძიება',40,'GOLD','შემოსავლის ბოსი',wk);if(OA.src.includes('free'))add('s_cli','კლიენტებთან მიწერა',30,'GOLD','შემოსავლის ბოსი',wk);if(OA.src.includes('biz'))add('s_biz','საკუთარ ბიზნესზე მუშაობა',60,'GOLD','შემოსავლის ბოსი');if(OA.src.includes('raise')||!OA.src.length)add('s_skill','პროფესიული უნარის სწავლა',45,'GOLD','შემოსავლის ბოსი',wk)}
+  if(g('debt')||g('save'))add('s_imp','დღე ზედმეტი ხარჯის გარეშე',0,'GOLD',g('debt')?'ვალის ბოსი':'დანაზოგი',ALLD,3);
+  if(g('weight')){const ls=nu(OA.weight.goal)<nu(OA.weight.now);if(ls&&OA.wbad.includes('late'))add('s_late','20:00-ის შემდეგ აღარ ვჭამ',0,'VIT','წონის ბოსი',ALLD,2);if(OA.wbad.includes('cook'))add('s_cook','ხვალინდელი საჭმლის მომზადება',30,'VIT','წონის ბოსი',ALLD,2);if(OA.wbad.includes('drink'))add('s_soda','ტკბილი სასმელის გარეშე',0,'VIT','წონის ბოსი',ALLD,3)}
+  if(OA.occ==='study'||OA.occ==='both')add('s_study','მეცადინეობა',60,'INT','სწავლობ');
+  if(low('people'))add('s_call','ზარი ან შეხვედრა ახლობელთან',15,'VIT','ურთიერთობები დაბალია',ALLD,2);
+  if(low('calm'))add('s_calm','10 წუთი სიჩუმეში, ტელეფონის გარეშე',10,'VIT','სიმშვიდე დაბალია',ALLD,2);
+  if(low('career')&&!g('income'))add('s_deep','1 საათი ყველაზე მნიშვნელოვან საქმეზე',60,'GOLD','საქმე დაბალია',wk);
+  if(low('mind')&&!OA.read)add('s_learn','20 წუთი ახლის სწავლა',20,'INT','ცოდნა დაბალია');
+  if(low('health')&&!Object.values(OA.train.days).some(Boolean))add('s_move','20 წუთი მოძრაობა',20,'STR','ჯანმრთელობა დაბალია');
+  if(p('many')||p('time')||p('plan'))add('s_first','პირველი 25 წუთი მთავარ საქმეზე',25,'GOLD','ხელის შემშლელი',ALLD,0);
+  if(p('phone'))add('s_morn','დილის პირველი საათი ტელეფონის გარეშე',0,'INT','ტელეფონი გიშლის ხელს',ALLD,0);
+  if(OA.plans.length)add('s_plan','1 ნაბიჯი '+oyr()+'-ის გეგმისკენ',20,'GOLD','შენი გეგმები');
+  return o.slice(0,8)}
 const ogoal=g=>OA.goals.includes(g);
 function obMonths(by){const s=OA.start.slice(0,7);return by?(+by.slice(0,4)-s.slice(0,4))*12+(+by.slice(5)-s.slice(5))+1:0}
 const GOALS=[['debt','ვალის დახურვა',()=>towerSVG(6,6)],['income','შემოსავლის ზრდა',()=>gateSVG(.35)],['weight','წონის შეცვლა',()=>scaleSVG(8)],['save','თანხის დაგროვება',()=>vaultSVG(.6)],['custom','საკუთარი მიზანი',()=>wallSVG(.3)]];
 const OS=[
- {id:'hi',h:()=>'<h1>შენი წელი, შენი წესები</h1><p class="ol">უპასუხე კითხვებს და სისტემა შენთვის შექმნის ყოველდღიურ ქვესტებსა და ბოსებს. დაახლოებით 5 წუთი დაგჭირდება.</p>'+(Object.keys(S.days).some(k=>S.days[k].t)?'<p class="onote">შენი ისტორია ადგილზეა და არ წაიშლება. თუ შენი გეგმის ფაილი ან ტექსტი გაქვს, გახსენი ქვემოთ.</p>':'')
+ {id:'hi',c:0,m:15,h:()=>'<h1>შენი წელი, შენი წესები</h1><p class="ol">უპასუხე კითხვებს და სისტემა შენთვის შექმნის ყოველდღიურ ქვესტებსა და ბოსებს. კითხვარი 7-10 წუთს გრძელდება: რაც უფრო გულახდილი იქნები, მით უფრო შენი იქნება გეგმა. შუაში გაჩერება შეგიძლია, პასუხები შეინახება.</p>'+(Object.keys(S.days).some(k=>S.days[k].t)?'<p class="onote">შენი ისტორია ადგილზეა და არ წაიშლება. თუ შენი გეგმის ფაილი ან ტექსტი გაქვს, გახსენი ქვემოთ.</p>':'')
    +'<details class="od"><summary>უკვე მაქვს გეგმა ან ასლი</summary><p class="ol">აირჩიე ფაილი ან ჩასვი ტექსტი.</p><textarea class="inp" id="obTxt" rows="3" aria-label="გეგმის ან ასლის ტექსტი"></textarea><div class="row" style="flex-wrap:wrap;margin-top:10px"><label class="btn ghost" for="obFile"><i class="ph ph-file-arrow-up"></i>ფაილის არჩევა</label><input type="file" id="obFile" accept=".json,application/json,text/plain" class="vh"><button class="btn" data-a="obimp">გახსნა</button></div></details><p class="onote">პასუხები მხოლოდ შენს მოწყობილობაზე ან შენს ანგარიშზე ინახება და არსად იგზავნება.</p>',go:'დავიწყოთ'},
- {id:'you',t:'ვინ თამაშობს?',s:'სახელი არ არის სავალდებულო.',h:()=>oin('name','სახელი','მაგ. ნიკა','autocomplete="given-name" maxlength="24"')+(OE&&S.p.start<=today()?'':'<label class="of"><span>როდის იწყებ?</span><input class="inp" type="date" data-o="start" value="'+esc(OA.start)+'"></label><p class="onote">დაწყებამდე სავარჯიშო რეჟიმია: ჩავარდნა არ ითვლება.</p>'),v:()=>/^\d{4}-\d\d-\d\d$/.test(OA.start)?'':'აირჩიე დაწყების თარიღი.'},
- {id:'goals',t:'რას ებრძვი წელს?',s:'თითო მიზანი ერთი ბოსია. აირჩიე ერთი ან რამდენიმე.',h:()=>'<div class="og">'+GOALS.map(([k,t,a])=>'<button class="ob1" data-a="obt" data-p="goals" data-v="'+k+'" aria-pressed="'+ogoal(k)+'"><span class="oa">'+a()+'</span><b>'+t+'</b><i class="ph ph-check okk" aria-hidden="true"></i></button>').join('')+'</div>'+(OA.goals.length?'':'<p class="onote">შეგიძლია ბოსის გარეშეც გააგრძელო, მხოლოდ ყოველდღიური ქვესტებით.</p>')},
- {id:'debt',on:()=>ogoal('debt'),art:()=>towerSVG(6,6),t:'ვალის ბოსი',s:'კოშკი 6 ფილისგან შედგება. ყოველი გადახდა მას აზიანებს.',h:()=>oin('debt.amt','სულ რამდენი ვალი გაქვს, ₾','მაგ. 8000')+omon('debt.by','როდისთვის გინდა დახურვა?')+'<p class="ores" id="obRes"></p>',
-   r:()=>{const a=nu(OA.debt.amt),n=obMonths(OA.debt.by);return a&&n>0?'თვეში <b>'+fmt(Math.ceil(a/n))+' ₾</b> გამოდის.':a?'ვადას თუ აირჩევ, თვიურ თანხას გამოგითვლი.':''},v:()=>nu(OA.debt.amt)>0?'':'ჩაწერე ვალის თანხა.'},
- {id:'income',on:()=>ogoal('income'),art:()=>{const f=nu(OA.income.from),t=nu(OA.income.to);return gateSVG(t>f?Math.min(1,f/t)*.6:.1)},t:'შემოსავლის ბოსი',s:'კარიბჭე შენი საუკეთესო თვის მიხედვით იწევა.',h:()=>'<div class="two">'+oin('income.from','ახლა თვეში, ₾','მაგ. 1500')+oin('income.to','მიზანი თვეში, ₾','მაგ. 3000')+'</div><p class="ores" id="obRes"></p>',
+ {id:'you',c:0,m:25,t:'ვინ თამაშობს?',s:'სახელი არ არის სავალდებულო.',h:()=>oin('name','სახელი','მაგ. ნიკა','autocomplete="given-name" maxlength="24"')+'<h3>რას აკეთებ ახლა?</h3>'+ochips('occ',[['work','ვმუშაობ'],['study','ვსწავლობ'],['both','ორივე'],['own','ჩემი საქმე მაქვს'],['seek','სამსახურს ვეძებ']])+(OE&&S.p.start<=today()?'':'<label class="of"><span>როდის იწყებ?</span><input class="inp" type="date" data-o="start" value="'+esc(OA.start)+'"></label><p class="onote">დაწყებამდე სავარჯიშო რეჟიმია: ჩავარდნა არ ითვლება.</p>'),v:()=>/^\d{4}-\d\d-\d\d$/.test(OA.start)?'':'აირჩიე დაწყების თარიღი.'},
+ {id:'why',c:0,m:60,t:()=>'რა უნდა შეიცვალოს '+oyr()+'-ში?',s:'დაწერე საკუთარი სიტყვებით. რთულ დღეებში სისტემა სწორედ ამას შეგახსენებს.',h:()=>otext('year',oyr()+' წლის 31 დეკემბერს მინდა ვთქვა:','მაგ. ვალი აღარ მაქვს და საკუთარ საქმეზე ვმუშაობ')+otext('why','რატომ არის ეს შენთვის მნიშვნელოვანი?','მაგ. რომ ჩემმა ოჯახმა მშვიდად იცხოვროს'),v:()=>OA.year.trim()?'':'ერთი წინადადება მაინც დაწერე. გეგმა აქედან იწყება.'},
+ {id:'area',c:0,m:35,t:'სად ხარ ახლა?',s:'შეაფასე 1-დან 5-მდე. სადაც დაბალია, იქ სისტემა თასქებს შემოგთავაზებს.',h:()=>'<div class="oar">'+AREAS.map(([k,t])=>'<div role="group" aria-label="'+t+'"><b>'+t+'</b><span>'+[1,2,3,4,5].map(n=>'<button data-a="obn" data-p="area.'+k+'" data-v="'+n+'" aria-pressed="'+(OA.area[k]===n)+'" class="'+(n<=(OA.area[k]||0)?'f':'')+'" aria-label="'+n+'">'+n+'</button>').join('')+'</span></div>').join('')+'</div>',v:()=>Object.keys(OA.area).length>=6?'':'შეაფასე ექვსივე სფერო.'},
+ {id:'past',c:0,m:25,t:'აქამდე რამ შეგიშალა ხელი?',s:'აირჩიე ყველაფერი, რაც შენზეა. რჩევები და თასქები ამას მოერგება.',h:()=>'<div class="ol2">'+OBST.map(x=>oopt(OA.past.includes(x.id),'data-a="obt" data-p="past" data-v="'+x.id+'"',x.t)).join('')+'</div>'},
+ {id:'goals',c:1,m:20,t:()=>'რას ებრძვი '+oyr()+'-ში?',s:'თითო მიზანი ერთი ბოსია. აირჩიე ერთი ან რამდენიმე.',h:()=>'<div class="og">'+GOALS.map(([k,t,a])=>'<button class="ob1" data-a="obt" data-p="goals" data-v="'+k+'" aria-pressed="'+ogoal(k)+'"><span class="oa">'+a()+'</span><b>'+t+'</b><i class="ph ph-check okk" aria-hidden="true"></i></button>').join('')+'</div>'+(OA.goals.length?'':'<p class="onote">შეგიძლია ბოსის გარეშეც გააგრძელო, მხოლოდ ყოველდღიური ქვესტებით.</p>')},
+ {id:'debt',c:1,m:25,on:()=>ogoal('debt'),art:()=>towerSVG(6,6),t:'ვალის ბოსი',s:'კოშკი 6 ფილისგან შედგება. ყოველი გადახდა მას აზიანებს.',h:()=>oin('debt.amt','სულ რამდენი ვალი გაქვს, ₾','მაგ. 8000')+oin('debt.pay','რამდენს იხდი ახლა თვეში, ₾','მაგ. 300')+omon('debt.by','როდისთვის გინდა დახურვა?')+'<p class="ores" id="obRes"></p>',
+   r:()=>{const a=nu(OA.debt.amt),n=obMonths(OA.debt.by);const pp=nu(OA.debt.pay),need=n>0?Math.ceil(a/n):0;return a&&n>0?'თვეში <b>'+fmt(need)+' ₾</b> გჭირდება'+(pp?(pp>=need?'. ახლანდელი ტემპით ასწრებ.':'. ახლანდელზე '+fmt(need-pp)+' ₾-ით მეტი.'):'.'):a&&pp?'ახლანდელი ტემპით დაახლოებით '+Math.ceil(a/pp)+' თვე დაგჭირდება.':''},v:()=>nu(OA.debt.amt)>0?'':'ჩაწერე ვალის თანხა.'},
+ {id:'income',c:1,m:30,on:()=>ogoal('income'),art:()=>{const f=nu(OA.income.from),t=nu(OA.income.to);return gateSVG(t>f?Math.min(1,f/t)*.6:.1)},t:'შემოსავლის ბოსი',s:'კარიბჭე შენი საუკეთესო თვის მიხედვით იწევა.',h:()=>'<div class="two">'+oin('income.from','ახლა თვეში, ₾','მაგ. 1500')+oin('income.to','მიზანი თვეში, ₾','მაგ. 3000')+'</div><p class="ores" id="obRes"></p><h3>საიდან გაიზრდება?</h3>'+ochips('src',[['raise','ხელფასის მომატება'],['job','ახალი სამსახური'],['free','ფრილანსი'],['biz','ბიზნესი']],1),
    r:()=>{const f=nu(OA.income.from),t=nu(OA.income.to);return t>f&&f>0?'ზრდა <b>'+Math.round((t/f-1)*100)+'%</b>, თვეში '+fmt(t-f)+' ₾-ით მეტი.':''},v:()=>nu(OA.income.to)>nu(OA.income.from)?'':'მიზანი ახლანდელ შემოსავალზე მეტი უნდა იყოს.'},
- {id:'weight',on:()=>ogoal('weight'),art:()=>scaleSVG(12),t:'წონის ბოსი',s:'სიმაღლე და ასაკი საჭიროა, რომ მიზანი ჯანმრთელ ფარგლებში იყოს.',h:()=>'<div class="two">'+oin('weight.now','ახლანდელი წონა, კგ')+oin('weight.goal','მიზანი, კგ')+oin('weight.h','სიმაღლე, სმ')+oin('weight.a','ასაკი','','inputmode="numeric"')+'</div><div class="oseg" role="group" aria-label="სქესი">'+ochip(OA.weight.sx!=='f','data-a="obs" data-p="weight.sx" data-v="m"','კაცი')+ochip(OA.weight.sx==='f','data-a="obs" data-p="weight.sx" data-v="f"','ქალი')+'</div><p class="ores" id="obRes"></p>',
+ {id:'weight',c:1,m:35,on:()=>ogoal('weight'),art:()=>scaleSVG(12),t:'წონის ბოსი',s:'სიმაღლე და ასაკი საჭიროა, რომ მიზანი ჯანმრთელ ფარგლებში იყოს.',h:()=>'<div class="two">'+oin('weight.now','ახლანდელი წონა, კგ')+oin('weight.goal','მიზანი, კგ')+oin('weight.h','სიმაღლე, სმ')+oin('weight.a','ასაკი','','inputmode="numeric"')+'</div><div class="oseg" role="group" aria-label="სქესი">'+ochip(OA.weight.sx!=='f','data-a="obs" data-p="weight.sx" data-v="m"','კაცი')+ochip(OA.weight.sx==='f','data-a="obs" data-p="weight.sx" data-v="f"','ქალი')+'</div><p class="ores" id="obRes"></p><h3>რა გიშლის ყველაზე მეტად?</h3>'+ochips('wbad',[['late','გვიან ჭამა'],['cook','საჭმელს ვერ ვამზადებ'],['drink','ტკბილი სასმელი'],['less','ცოტა მოძრაობა']],1),
    r:()=>{const w=OA.weight,a=nu(w.now),g=nu(w.goal);if(!a||!g||a===g)return '';const d=Math.abs(a-g);return (g<a?'დასაკლებია ':'მოსამატებელია ')+'<b>'+fmtM(Math.round(d*10)/10)+' კგ</b>. ჯანმრთელი ტემპით დაახლოებით '+Math.ceil(d/(g<a?.5:.25))+' კვირა.'},
    v:()=>{const w=OA.weight,a=nu(w.now),g=nu(w.goal),hh=nu(w.h),ag=nu(w.a);if(OE&&!a&&nu(w.d))return '';if(!(a>30&&a<300)||!(g>30&&g<300))return 'ჩაწერე ახლანდელი და სასურველი წონა.';if(Math.abs(a-g)<1)return 'განსხვავება მინიმუმ 1 კგ უნდა იყოს.';if(!(hh>120&&hh<230)||!(ag>9&&ag<100))return 'ჩაწერე სიმაღლე და ასაკი.';
      if(g<a&&ag<18)return '18 წლამდე წონის დაკლება ექიმთან ერთად უნდა დაიგეგმოს. დაბრუნდი და სხვა ბოსი აირჩიე.';if(g/((hh/100)**2)<18.5)return 'ეს წონა შენი სიმაღლისთვის ჯანმრთელ ზღვარზე დაბალია. მინიმუმია '+Math.ceil(18.5*(hh/100)**2)+' კგ.';return ''}},
- {id:'save',on:()=>ogoal('save'),art:()=>{const t=nu(OA.save.to);return vaultSVG(t?Math.min(1,nu(OA.save.now)/t):0)},t:'დანაზოგი',s:'ყოველი ზოდი მიზნის ერთი მეათედია.',h:()=>oin('save.t','რისთვის აგროვებ?','მაგ. მანქანა','maxlength="22"')+'<div class="two">'+oin('save.now','უკვე გაქვს, ₾','0')+oin('save.to','მიზანი, ₾','მაგ. 5000')+'</div>'+omon('save.by','როდისთვის?')+'<p class="ores" id="obRes"></p>',
+ {id:'save',c:1,m:25,on:()=>ogoal('save'),art:()=>{const t=nu(OA.save.to);return vaultSVG(t?Math.min(1,nu(OA.save.now)/t):0)},t:'დანაზოგი',s:'ყოველი ზოდი მიზნის ერთი მეათედია.',h:()=>oin('save.t','რისთვის აგროვებ?','მაგ. მანქანა','maxlength="22"')+'<div class="two">'+oin('save.now','უკვე გაქვს, ₾','0')+oin('save.to','მიზანი, ₾','მაგ. 5000')+'</div>'+omon('save.by','როდისთვის?')+'<p class="ores" id="obRes"></p>',
    r:()=>{const l=nu(OA.save.to)-nu(OA.save.now),n=obMonths(OA.save.by);return l>0&&n>0?'თვეში <b>'+fmt(Math.ceil(l/n))+' ₾</b> გამოდის.':''},v:()=>nu(OA.save.to)>nu(OA.save.now)?'':'მიზანი უკვე არსებულ თანხაზე მეტი უნდა იყოს.'},
- {id:'custom',on:()=>ogoal('custom'),art:()=>wallSVG(.15),t:'საკუთარი მიზანი',s:'ყველაფერი, რისი დათვლაც შეიძლება: კილომეტრი, კლიენტი, საათი.',h:()=>oin('custom.t','რა არის მიზანი?','მაგ. სირბილი','maxlength="30"')+'<div class="two">'+oin('custom.to','რამდენი?','მაგ. 500')+oin('custom.u','ერთეული','მაგ. კმ','maxlength="10"')+'</div>',v:()=>!OA.custom.t.trim()?'დაარქვი მიზანს სახელი.':nu(OA.custom.to)>0?'':'ჩაწერე რაოდენობა.'},
- {id:'sport',t:'რომელ დღეს ვარჯიშობ?',s:'აირჩიე ვარჯიში და მერე დააჭირე დღეებს. თუ არ ვარჯიშობ, გამოტოვე.',h:()=>'<div class="ocs">'+[...new Set([...Object.keys(SPORT),...OSP,...Object.values(OA.train.days||{}).filter(Boolean)])].map(x=>ochip(OBR===x,'data-a="obbr" data-v="'+esc(x)+'"',esc(x))).join('')+'</div><div class="row"><input class="inp" id="obSp" placeholder="სხვა ვარჯიში" aria-label="სხვა ვარჯიში" maxlength="28"><button class="btn ghost" data-a="obsp">დამატება</button></div><div class="ow">'+WO.map(w=>{const v=OA.train.days[w];return '<button data-a="obday" data-v="'+w+'" aria-pressed="'+!!v+'"><b>'+WD[w]+'</b><span>'+esc(v||'დასვენება')+'</span></button>'}).join('')+'</div>'+(Object.values(OA.train.days).some(Boolean)?oin('train.min','ერთი ვარჯიშის ხანგრძლივობა, წუთი','60','inputmode="numeric"'):'')},
- {id:'body',t:'ძალა და რთული დღეები',s:'ყველა პუნქტი ნებაყოფლობითია.',h:()=>'<h3>ყოველდღიური სავარჯიშო</h3><p class="ol">იწყებ ამ რაოდენობით და ყოველ რანგზე იზრდება.</p><div class="ocs">'+['აზიდვა','აჭიმვა','ჩაჯდომა','პრესი'].map(x=>ochip(OA.cnt.t===x,'data-a="obs" data-tg="1" data-p="cnt.t" data-v="'+x+'"',x)).join('')+'</div>'+(OA.cnt.t?oin('cnt.n','დღეში რამდენი? ('+esc(OA.cnt.t)+')','მაგ. 20','inputmode="numeric"'):'')
+ {id:'custom',c:1,m:20,on:()=>ogoal('custom'),art:()=>wallSVG(.15),t:'საკუთარი მიზანი',s:'ყველაფერი, რისი დათვლაც შეიძლება: კილომეტრი, კლიენტი, საათი.',h:()=>oin('custom.t','რა არის მიზანი?','მაგ. სირბილი','maxlength="30"')+'<div class="two">'+oin('custom.to','რამდენი?','მაგ. 500')+oin('custom.u','ერთეული','მაგ. კმ','maxlength="10"')+'</div>',v:()=>!OA.custom.t.trim()?'დაარქვი მიზანს სახელი.':nu(OA.custom.to)>0?'':'ჩაწერე რაოდენობა.'},
+ {id:'plans',c:1,m:60,t:()=>oyr()+' წლის გეგმები',s:'რა უნდა მოასწრო წელს ბოსების გარდა? თითოეულს კვარტალი მიეცი, რომ დეკემბრამდე არ გადაიდოს.',h:()=>OA.plans.map((t,i)=>'<div class="otk"><span><b>'+esc(t.t)+'</b><small>'+t.q+' კვარტალი: '+QT[t.q-1]+'</small></span><button data-a="obpd" data-v="'+i+'" aria-label="წაშლა"><i class="ph ph-x"></i></button></div>').join('')+(OA.plans.length<10?'<div class="obx"><label class="of"><span>გეგმა</span><input class="inp" id="opT" placeholder="მაგ. მართვის მოწმობის აღება" maxlength="60"></label><div class="ocs">'+[1,2,3,4].map(n=>ochip(OPQ===n,'data-a="obpq" data-v="'+n+'"',QT[n-1])).join('')+'</div><button class="btn ghost" data-a="obpn"><i class="ph ph-plus"></i>გეგმის დამატება</button></div><p class="onote">იდეები, დააჭირე და დაემატება:</p><div class="ocs">'+['მართვის მოწმობა','ახალი სამსახური','მოგზაურობა','ჯანმრთელობის შემოწმება','ენის გამოცდა','საკუთარი პროექტის გაშვება','ახალ სახლში გადასვლა'].filter(x=>!OA.plans.some(p=>p.t===x)).map(x=>ochip(false,'data-a="obpi" data-v="'+x+'"',x)).join('')+'</div>':''),v:()=>OA.plans.length||OA.goals.length?'':'დაამატე ერთი გეგმა მაინც, ან დაბრუნდი და ბოსი აირჩიე.'},
+ {id:'day',c:2,m:45,t:'როგორია შენი დღე?',s:'აქედან ვითვლი, რამდენი თავისუფალი დრო გაქვს რეალურად.',h:()=>'<div class="two">'+oin('day.up','ვდგები','','type="time"')+oin('day.down','ვიძინებ','','type="time"')+oin('day.ws','სამსახური ან სწავლა იწყება','','type="time"')+oin('day.we','მთავრდება','','type="time"')+'</div><h3>სამუშაო ან სასწავლო დღეები</h3><div class="od7">'+WO.map(w=>ochip((OA.day.wd||[]).includes(w),'data-a="obwd" data-v="'+w+'" aria-label="'+WD[w]+'"',DS[w])).join('')+'</div><h3>როდის გაქვს ყველაზე მეტი ენერგია?</h3><div class="ocs">'+[0,1,2].map(n=>ochip(OA.day.e===n,'data-a="obn" data-p="day.e" data-v="'+n+'"',SLOT[n])).join('')+'</div><p class="ores" id="obRes"></p>',
+   r:()=>{const f=WO.map(ofree);if(f[0]==null)return '';const wk=WO.filter(w=>OA.day.wd.includes(w)),of=WO.filter(w=>!OA.day.wd.includes(w));return (wk.length&&hm(OA.day.ws)!=null?'სამუშაო დღეს დაახლოებით <b>'+ohr(ofree(wk[0]))+'</b> გრჩება':'')+(of.length?(wk.length&&hm(OA.day.ws)!=null?', თავისუფალ დღეს ':'დღეში ')+'<b>'+ohr(ofree(of[0]))+'</b>':'')+'.'},v:()=>hm(OA.day.up)==null||hm(OA.day.down)==null?'მიუთითე ადგომისა და დაძინების დრო.':''},
+ {id:'sport',c:2,m:35,t:'რომელ დღეს ვარჯიშობ?',s:'აირჩიე ვარჯიში და მერე დააჭირე დღეებს. თუ არ ვარჯიშობ, გამოტოვე.',h:()=>'<div class="ocs">'+[...new Set([...Object.keys(SPORT),...OSP,...Object.values(OA.train.days||{}).filter(Boolean)])].map(x=>ochip(OBR===x,'data-a="obbr" data-v="'+esc(x)+'"',esc(x))).join('')+'</div><div class="row"><input class="inp" id="obSp" placeholder="სხვა ვარჯიში" aria-label="სხვა ვარჯიში" maxlength="28"><button class="btn ghost" data-a="obsp">დამატება</button></div><div class="ow">'+WO.map(w=>{const v=OA.train.days[w];return '<button data-a="obday" data-v="'+w+'" aria-pressed="'+!!v+'"><b>'+WD[w]+'</b><span>'+esc(v||'დასვენება')+'</span></button>'}).join('')+'</div>'+(Object.values(OA.train.days).some(Boolean)?oin('train.min','ერთი ვარჯიშის ხანგრძლივობა, წუთი','60','inputmode="numeric"')+'<h3>როდის ვარჯიშობ?</h3><div class="ocs">'+[0,1,2].map(n=>ochip(OA.day.tr===n,'data-a="obn" data-p="day.tr" data-v="'+n+'"',SLOT[n])).join('')+'</div>':'')},
+ {id:'body',c:2,m:40,t:'ძალა და რთული დღეები',s:'ყველა პუნქტი ნებაყოფლობითია.',h:()=>'<h3>ყოველდღიური სავარჯიშო</h3><p class="ol">იწყებ ამ რაოდენობით და ყოველ რანგზე იზრდება.</p><div class="ocs">'+['აზიდვა','აჭიმვა','ჩაჯდომა','პრესი'].map(x=>ochip(OA.cnt.t===x,'data-a="obs" data-tg="1" data-p="cnt.t" data-v="'+x+'"',x)).join('')+'</div>'+(OA.cnt.t?oin('cnt.n','დღეში რამდენი? ('+esc(OA.cnt.t)+')','მაგ. 20','inputmode="numeric"'):'')
    +'<h3>კვირის დამატებითი ქვესტი</h3><p class="ol">რაღაც, რასაც ყოველდღე არა, მაგრამ კვირაში რამდენჯერმე აკეთებ.</p><div class="two">'+oin('gym.t','რა?','მაგ. ჯიმი','maxlength="24"')+oin('gym.n','კვირაში რამდენჯერ?','2','inputmode="numeric"')+'</div>'+oopt(OA.lifts,'data-a="obb" data-p="lifts"','ძალის ჟურნალი','ჩაჯდომა, წნევა და მკვდარი აწევა, რჩევით შემდეგ ჯერზე','ph-notebook')
    +'<h3>რომელ დღეებში ნებდები ხოლმე?</h3><p class="ol">ამ დღეებში ვარჯიში ×1.5 XP-ს იძლევა და სისტემა წინასწარ გაგაფრთხილებს.</p><div class="od7">'+WO.map(w=>ochip(OA.weak.includes(w),'data-a="obw" data-v="'+w+'" aria-label="'+WD[w]+'"',DS[w])).join('')+'</div>'
    +(Object.values(OA.train.days).some(Boolean)?oin('busy','რა გიშლის ხოლმე ვარჯიშში ხელს?','მაგ. გვიანი ცვლა','maxlength="18"')+'<p class="onote">ასეთ დღეს ამ ღილაკით ვარჯიშს 30-წუთიანი სახლის ვარჯიშით შეცვლი.</p>':''),v:()=>OA.cnt.t&&!(nu(OA.cnt.n)>0&&nu(OA.cnt.n)<=1000)?'ჩაწერე, დღეში რამდენი გინდა.':OA.gym.t.trim()&&!(nu(OA.gym.n)>0&&nu(OA.gym.n)<8)?'კვირის ქვესტს 1-დან 7-მდე რაოდენობა სჭირდება.':''},
- {id:'mind',t:'სწავლა და საქმე',s:'რას აკეთებ ყოველდღე მომავლისთვის?',h:()=>'<h3>ენა</h3><div class="ocs">'+['ინგლისური','ესპანური','გერმანული','ფრანგული'].map(x=>ochip(OA.lang.t===x,'data-a="obs" data-tg="1" data-p="lang.t" data-v="'+x+'"',x)).join('')+'</div><div class="two">'+oin('lang.t','ან სხვა ენა','','maxlength="20"')+oin('lang.min','წუთი დღეში','15','inputmode="numeric"')+'</div><h3>კითხვა</h3><div class="ocs">'+[['','არა'],['5','5 გვერდი'],['10','10 გვერდი'],['20','20 გვერდი'],['30','30 გვერდი']].map(([v,t])=>ochip(String(OA.read)===v,'data-a="obs" data-p="read" data-v="'+v+'"',t)).join('')+'</div>'
-   +'<h3>საკუთარი თასქები</h3><p class="ol">უნარი, პროექტი, ბიზნესი, მეცადინეობა: რაც შენთვის სავალდებულოა.</p>'+OA.tasks.map((t,i)=>'<div class="otk"><span><b>'+esc(t.t)+'</b><small>'+[minT(t.min),t.days.length===7?'ყოველდღე':t.days.length?WO.filter(w=>t.days.includes(w)).map(w=>DS[w]).join(', '):''].filter(Boolean).join(', ')+'</small></span><button data-a="obtd" data-v="'+i+'" aria-label="წაშლა"><i class="ph ph-x"></i></button></div>').join('')
-   +'<div class="obx"><div class="two"><label class="of"><span>თასქი</span><input class="inp" id="otT" placeholder="მაგ. პროგრამირება" maxlength="32" value="'+esc(OT.t)+'"></label><label class="of"><span>წუთი</span><input class="inp" id="otM" inputmode="numeric" placeholder="45" value="'+esc(OT.min)+'"></label></div><div class="od7">'+WO.map(w=>ochip(OT.days.includes(w),'data-a="obtw" data-v="'+w+'" aria-label="'+WD[w]+'"',DS[w])).join('')+'</div><div class="ocs">'+AREA.map(([k,t])=>ochip(OT.st===k,'data-a="obta" data-v="'+k+'"',t)).join('')+'</div><button class="btn ghost" data-a="obtn"><i class="ph ph-plus"></i>თასქის დამატება</button></div>'},
- {id:'habits',t:'რომელ ჩვევებს იცავ?',s:'ეს სავალდებულო ქვესტებია, ამიტომ მხოლოდ მნიშვნელოვანი აირჩიე.',h:()=>'<div class="ol2">'+HAB.map(x=>oopt(OA.habits.includes(x.id),'data-a="obt" data-p="habits" data-v="'+x.id+'"',x.t,x.d,x.ic)).join('')+'</div><h3>ბონუსები სასჯელის გარეშე</h3><div class="ol2">'+ALLB.map(x=>oopt(OA.bonus.includes(x.id),'data-a="obt" data-p="bonus" data-v="'+x.id+'"',x.t,x.d,x.ic)).join('')+'</div>'},
- {id:'rep',t:'დილა და საღამო',s:'ორი მოკლე ჩანაწერი დღეს აწესრიგებს.',h:()=>'<div class="ol2">'+oopt(OA.plan,'data-a="obb" data-p="plan"','დილის ბრიფინგი','დღის 3 მთავარი საქმე','ph-list-checks')+oopt(OA.week,'data-a="obb" data-p="week"','კვირის ბოსი','კვირას შეჯამება და 3 ახალი მიზანი','ph-crown-simple')+'</div><h3>საღამოს ანგარიშში ჩავწერ</h3><div class="ol2">'+[['sp','დღის ხარჯი','ლარში','ph-wallet'],['food','რა ვჭამე','აპი კალორიასა და ცილას დაითვლის','ph-fork-knife'],['j','ჟურნალი','რა გამომივიდა, რა არა და ხვალ რა იქნება უკეთ','ph-notebook']].map(([v,t,d,ic])=>oopt(OA.rep.includes(v),'data-a="obt" data-p="rep" data-v="'+v+'"',t,d,ic)).join('')+'</div>'},
- {id:'strict',t:'რამდენად მკაცრი იყოს?',s:'დღე მხოლოდ მაშინ იხურება, როცა ყველა სავალდებულო ქვესტი შესრულებულია.',h:()=>'<div class="ol2">'+STRICT.map((x,i)=>oopt(OA.strict===i,'data-a="obn" data-p="strict" data-v="'+i+'"',x.n,x.d)).join('')+'</div>'+oin('fine','ჯარიმა ჩავარდნილ დღეზე, ₾ (სურვილისამებრ)','მაგ. 10')+(OA.strict?oin('ban','რა აგეკრძალოს სასჯელის დღეს?','მაგ. სერიალები და თამაშები','maxlength="60"'):'')},
- {id:'rw',t:'რას დაიმსახურებ?',s:'რანგს XP გაძლევს. შენ აირჩიე ჯილდო, ან გამოტოვე და მერე დაამატე.',h:()=>'<div class="ork">'+RANK0.slice(1).map(r=>'<label><b>'+r.k+'</b><span><small>'+r.n+'</small><input class="inp" data-o="rw.'+r.k+'" value="'+esc(OA.rw[r.k])+'" placeholder="ჯილდო" maxlength="60"></span></label>').join('')+'</div>'},
- {id:'end',t:()=>OA.name.trim()?esc(OA.name.trim())+', ეს შენი გეგმაა':'ეს შენი გეგმაა',s:'შეამოწმე. უკან დაბრუნება და შეცვლა ნებისმიერ დროს შეგიძლია.',h:()=>obReview(),v:()=>gen(OA).q.filter(q=>q.id!=='week').length>=3?'':'აირჩიე მინიმუმ 3 ყოველდღიური ქვესტი.',go:()=>OE?'გეგმის შენახვა':'თამაშის დაწყება'}
+ {id:'mind',c:2,m:25,t:'ენა და კითხვა',s:'თუ რომელიმე არ გინდა, გამოტოვე.',h:()=>'<h3>ენა</h3><div class="ocs">'+['ინგლისური','ესპანური','გერმანული','ფრანგული'].map(x=>ochip(OA.lang.t===x,'data-a="obs" data-tg="1" data-p="lang.t" data-v="'+x+'"',x)).join('')+'</div><div class="two">'+oin('lang.t','ან სხვა ენა','','maxlength="20"')+oin('lang.min','წუთი დღეში','15','inputmode="numeric"')+'</div><h3>კითხვა</h3><div class="ocs">'+[['','არა'],['5','5 გვერდი'],['10','10 გვერდი'],['20','20 გვერდი'],['30','30 გვერდი']].map(([v,t])=>ochip(String(OA.read)===v,'data-a="obs" data-p="read" data-v="'+v+'"',t)).join('')+'</div>'
+},
+ {id:'tasks',c:2,m:75,t:'შენი ყოველდღიური თასქები',s:'ეს თასქები შენი პასუხებიდან შევარჩიე. დატოვე მხოლოდ ის, რასაც მართლა გააკეთებ.',h:()=>{const l=osug();return (l.length?'<div class="ol2">'+l.map(x=>oopt(OA.tasks.some(t=>t.id===x.id),'data-a="obsg" data-v="'+x.id+'"',esc(x.t),[x.min?x.min+' წუთი':'',x.why].filter(Boolean).join(', '))).join('')+'</div>':'')
+   +'<h3>საკუთარი თასქი</h3><p class="ol">უნარი, პროექტი, ბიზნესი, მეცადინეობა: რაც შენთვის სავალდებულოა.</p>'+OA.tasks.map((t,i)=>String(t.id).startsWith('s_')?'':'<div class="otk"><span><b>'+esc(t.t)+'</b><small>'+[minT(t.min),t.days.length===7?'ყოველდღე':t.days.length?WO.filter(w=>t.days.includes(w)).map(w=>DS[w]).join(', '):''].filter(Boolean).join(', ')+'</small></span><button data-a="obtd" data-v="'+i+'" aria-label="წაშლა"><i class="ph ph-x"></i></button></div>').join('')
+   +'<div class="obx"><div class="two"><label class="of"><span>თასქი</span><input class="inp" id="otT" placeholder="მაგ. პროგრამირება" maxlength="32" value="'+esc(OT.t)+'"></label><label class="of"><span>წუთი</span><input class="inp" id="otM" inputmode="numeric" placeholder="45" value="'+esc(OT.min)+'"></label></div><div class="od7">'+WO.map(w=>ochip(OT.days.includes(w),'data-a="obtw" data-v="'+w+'" aria-label="'+WD[w]+'"',DS[w])).join('')+'</div><div class="ocs">'+AREA.map(([k,t])=>ochip(OT.st===k,'data-a="obta" data-v="'+k+'"',t)).join('')+'</div><div class="ocs">'+SLOT.map((t,n)=>ochip(OT.sl===n,'data-a="obtl" data-v="'+n+'"',t)).join('')+'</div><button class="btn ghost" data-a="obtn"><i class="ph ph-plus"></i>თასქის დამატება</button></div>'}},
+ {id:'habits',c:2,m:35,t:'რომელ ჩვევებს იცავ?',s:'ეს სავალდებულო ქვესტებია, ამიტომ მხოლოდ მნიშვნელოვანი აირჩიე.',h:()=>'<div class="ol2">'+HAB.map(x=>oopt(OA.habits.includes(x.id),'data-a="obt" data-p="habits" data-v="'+x.id+'"',x.t,x.d,x.ic)).join('')+'</div><h3>ბონუსები სასჯელის გარეშე</h3><div class="ol2">'+ALLB.map(x=>oopt(OA.bonus.includes(x.id),'data-a="obt" data-p="bonus" data-v="'+x.id+'"',x.t,x.d,x.ic)).join('')+'</div>'},
+ {id:'rep',c:2,m:20,t:'დილა და საღამო',s:'ორი მოკლე ჩანაწერი დღეს აწესრიგებს.',h:()=>'<div class="ol2">'+oopt(OA.plan,'data-a="obb" data-p="plan"','დილის ბრიფინგი','დღის 3 მთავარი საქმე','ph-list-checks')+oopt(OA.week,'data-a="obb" data-p="week"','კვირის ბოსი','კვირას შეჯამება და 3 ახალი მიზანი','ph-crown-simple')+'</div><h3>საღამოს ანგარიშში ჩავწერ</h3><div class="ol2">'+[['sp','დღის ხარჯი','ლარში','ph-wallet'],['food','რა ვჭამე','აპი კალორიასა და ცილას დაითვლის','ph-fork-knife'],['j','ჟურნალი','რა გამომივიდა, რა არა და ხვალ რა იქნება უკეთ','ph-notebook']].map(([v,t,d,ic])=>oopt(OA.rep.includes(v),'data-a="obt" data-p="rep" data-v="'+v+'"',t,d,ic)).join('')+'</div>'},
+ {id:'main',c:2,m:15,t:'თუ მხოლოდ ერთს მოასწრებ?',s:'აირჩიე მთავარი ქვესტი. ის ყოველთვის ×1.5 XP-ს მოგცემს და სიაში გამოირჩევა.',h:()=>'<div class="ol2">'+gen(OA).q.filter(q=>!['plan','eve','week'].includes(q.id)).map(q=>oopt(OA.main===q.id,'data-a="obs" data-tg="1" data-p="main" data-v="'+q.id+'"',esc(q.id==='train'?'ვარჯიში':q.t),'',q.ic)).join('')+'</div>'},
+ {id:'strict',c:3,m:25,t:'რა ხდება, როცა ვარდები?',s:'დღე მხოლოდ მაშინ იხურება, როცა ყველა სავალდებულო ქვესტი შესრულებულია.',h:()=>'<div class="ol2">'+STRICT.map((x,i)=>oopt(OA.strict===i,'data-a="obn" data-p="strict" data-v="'+i+'"',x.n+(OA.past.includes('perf')&&i===0||OA.past.includes('alone')&&!OA.past.includes('perf')&&i===1?' (გირჩევ)':''),x.d)).join('')+'</div>'+(OA.past.includes('perf')?'<p class="onote">თქვი, რომ ერთი ჩავარდნის შემდეგ ყველაფერს ტოვებ. დაიწყე რბილად და მერე გაამკაცრე.</p>':'')},
+ {id:'pen',c:3,m:50,on:()=>OA.strict>0,t:'შენი სასჯელი',s:'რა უნდა გააკეთო ჩავარდნის მეორე დღეს? აირჩიე ის, რაც ცოტა არ გინდა, მაგრამ სასარგებლოა.',h:()=>'<div class="ol2">'+PENS.map(x=>oopt(OA.pen.includes(x.id),'data-a="obt" data-p="pen" data-v="'+x.id+'"',x.t,x.ask?'':esc(x.d(20,1,OA)),x.ic)).join('')+'</div>'+(PENS.some(x=>x.ask&&OA.pen.includes(x.id))?'<h3>რამდენი წუთი?</h3>'+ochips('penM',[['15','15'],['20','20'],['30','30'],['45','45']]):'')+(OA.pen.includes('tell')?oin('wit','ვის მისწერ?','მაგ. ძმას','maxlength="24"'):'')+oin('penOwn','საკუთარი სასჯელი','მაგ. ავტობუსის ნაცვლად ფეხით','maxlength="60"'),v:()=>OA.pen.length||OA.penOwn.trim()||nu(OA.fine)>0?'':'აირჩიე ერთი სასჯელი მაინც.'},
+ {id:'pen2',c:3,m:40,t:()=>OA.strict?'სასჯელის წესები':'ჯარიმა',s:()=>OA.strict?'ბოლო დეტალები, რომ თავს ვერ მოატყუო.':'სურვილისამებრ: თანხა, რომელსაც ყოველ ჩავარდნილ დღეზე იხდი.',h:()=>(OA.strict?'<h3>როდემდე უნდა მოიხადო?</h3><div class="ocs">'+[18,21,23].map(n=>ochip(OA.penH===n,'data-a="obn" data-p="penH" data-v="'+n+'"',n+':00')).join('')+'</div>':'')+oin('fine','ჯარიმა ჩავარდნილ დღეზე, ₾','მაგ. 10')+(nu(OA.fine)>0||1?'<h3>სად მიდის ჯარიმა?</h3>'+ochips('fineTo',FTO.filter(f=>f[0]!=='debt'||ogoal('debt'))):'')+(OA.strict?oin('ban','რა აგეკრძალოს სასჯელის დღეს?','მაგ. სერიალები და თამაშები','maxlength="60"')+'<div class="ol2" style="margin-top:18px">'+oopt(OA.esc,'data-a="obb" data-p="esc"','ორმაგი სასჯელი','თუ ზედიზედ მეორე დღეც ჩავარდა, წუთები და ჯარიმა ორმაგდება','ph-trend-up')+'</div>':'')},
+ {id:'tone',c:3,m:15,t:'როგორ გელაპარაკოს სისტემა?',s:'ტონი ყოველდღიურ შეტყობინებებს შეცვლის.',h:()=>'<div class="ol2">'+[['hard','მკაცრად','„გუშინ ჩავარდი. სისტემა არაფერს ივიწყებს.“'],['calm','მშვიდად','„გუშინ არ გამოვიდა. დღეს ახალი დღეა, ნაბიჯ-ნაბიჯ.“'],['fun','იუმორით','„გუშინ დივანმა მოიგო. დღეს რევანშია.“']].map(([v,t,d])=>oopt(OA.tone===v,'data-a="obs" data-p="tone" data-v="'+v+'"',t,d)).join('')+'</div>'},
+ {id:'rw',c:3,m:50,t:'რას დაიმსახურებ?',s:'ჯილდო წინასწარ აირჩიე, მერე გულახდილად მიიღე. ცარიელის დატოვებაც შეგიძლია.',h:()=>'<h3>სერიისთვის</h3><div class="two">'+oin('r7','ყოველ 7 დღეზე','მაგ. კინო','maxlength="60"')+oin('r30','ყოველ 30 დღეზე','მაგ. ვახშამი','maxlength="60"')+'</div><h3>რანგისთვის</h3>'+'<div class="ork">'+RANK0.slice(1).map(r=>'<label><b>'+r.k+'</b><span><small>'+r.n+'</small><input class="inp" data-o="rw.'+r.k+'" value="'+esc(OA.rw[r.k])+'" placeholder="ჯილდო" maxlength="60"></span></label>').join('')+'</div>'},
+ {id:'end',c:3,m:45,t:()=>OA.name.trim()?esc(OA.name.trim())+', ეს შენი გეგმაა':'ეს შენი გეგმაა',s:'შეამოწმე. უკან დაბრუნება და შეცვლა ნებისმიერ დროს შეგიძლია.',h:()=>obReview(),v:()=>gen(OA).q.filter(q=>q.id!=='week').length>=3?'':'აირჩიე მინიმუმ 3 ყოველდღიური ქვესტი.',go:()=>OE?'გეგმის შენახვა':'თამაშის დაწყება'}
 ];
+const QT=['იანვარი-მარტი','აპრილი-ივნისი','ივლისი-სექტემბერი','ოქტომბერი-დეკემბერი'],CH=['შენ',()=>String(oyr()),'შენი დღე','წესები'];
 const osteps=()=>OS.filter(s=>!s.on||s.on());
 function obReview(){
   const g=gen(OA),load=WO.map(w=>g.q.reduce((a,q)=>a+(!q.days||q.days.includes(w)?q.min||0:0),0)),mx=Math.max(1,...load),av=load.reduce((a,b)=>a+b)/7,cnt=Math.max(...WO.map(w=>g.q.filter(q=>!q.days||q.days.includes(w)).length)),nm={debt:'ვალის ბოსი',income:'შემოსავლის ბოსი',weight:'წონის ბოსი'},ar={debt:()=>towerSVG(6,6),income:()=>gateSVG(.2),weight:()=>scaleSVG(12),save:()=>vaultSVG(b0(OA.save.now,OA.save.to)),custom:()=>wallSVG(.1)},b0=(a,b)=>nu(b)?Math.min(1,nu(a)/nu(b)):0;
   const tx=b=>b.k==='debt'?fmt(b.amt)+' ₾':b.k==='income'?(nu(OA.income.to)?fmt(nu(OA.income.from))+' → '+fmt(nu(OA.income.to))+' ₾':''):b.k==='weight'?(b.dir<0?'−':'+')+fmtM(b.d)+' კგ':b.k==='save'?fmt(b.to)+' ₾':fmtM(b.to)+' '+esc(b.u);
-  let h=g.bs.length?'<h3>ბოსები</h3><div class="obs">'+g.bs.map(b=>'<div>'+ar[b.k]()+'<b>'+esc(nm[b.k]||b.t)+'</b><span>'+tx(b)+'</span></div>').join('')+'</div>':'';
+  let h=(OA.year.trim()?'<blockquote class="oquo">'+esc(OA.year.trim())+'</blockquote>':'')+(g.bs.length?'<h3>ბოსები</h3><div class="obs">'+g.bs.map(b=>'<div>'+ar[b.k]()+'<b>'+esc(nm[b.k]||b.t)+'</b><span>'+tx(b)+'</span></div>').join('')+'</div>':'')+(OA.plans.length?'<h3>'+oyr()+' წლის გეგმები</h3>'+OA.plans.slice().sort((a,b)=>a.q-b.q).map(p=>'<div class="otk"><span><b>'+esc(p.t)+'</b><small>'+QT[p.q-1]+'</small></span></div>').join(''):'');
+  const free=WO.map(ofree),over=WO.filter((w,i)=>free[i]!=null&&load[i]>free[i]);
   h+='<h3>კვირის დატვირთვა</h3><div class="olo" role="img" aria-label="საშუალოდ დღეში '+Math.round(av)+' წუთი">'+WO.map((w,i)=>'<span><em>'+(load[i]>=60?(Math.round(load[i]/6)/10)+' სთ':load[i]+' წთ')+'</em><i style="height:'+Math.max(3,load[i]/mx*84)+'px"></i><u>'+DS[w]+'</u></span>').join('')+'</div>';
-  if(cnt>10||av>270)h+='<p class="owarn"><i class="ph ph-warning" aria-hidden="true"></i>'+(cnt>10?'ერთ დღეში '+cnt+' სავალდებულო ქვესტია. ':'')+'ეს ბევრია: უმჯობესია 6-8 ქვესტით დაიწყო და მერე დაამატო.</p>';
-  h+='<h3>ყოველდღიური ქვესტები</h3><div class="oq">'+g.q.map(q=>{const t=q.id==='train'?'ვარჯიში':q.t,d=q.id==='train'?WO.filter(w=>q.by[w]).map(w=>DS[w]+': '+esc(q.by[w])).join(', '):q.id==='pull'?q.maxes[0]+'-დან '+q.maxes[5]+'-მდე, რანგის მიხედვით':q.id==='read'?q.pg+' გვერდი':esc(q.d)+(q.days&&q.days.length<7?(q.d?', ':'')+WO.filter(w=>q.days.includes(w)).map(w=>DS[w]).join(', '):'');return '<div><i class="ph '+q.ic+'" aria-hidden="true"></i><span><b>'+esc(t)+'</b><small>'+d+'</small></span></div>'}).join('')+(g.gym?'<div><i class="ph ph-calendar-check" aria-hidden="true"></i><span><b>'+esc(g.gym.t)+'</b><small>კვირაში '+g.gym.n+'-ჯერ</small></span></div>':'')+'</div>';
+  if(over.length){const w=over[0],i=WO.indexOf(w);h+='<p class="owarn"><i class="ph ph-warning" aria-hidden="true"></i>'+WD[w]+': გეგმა '+ohr(load[i])+'ა, თავისუფალი კი დაახლოებით '+ohr(free[i])+' გაქვს'+(over.length>1?' (სულ '+over.length+' ასეთი დღეა)':'')+'. დაბრუნდი და რამე მოაკელი, თორემ სისტემა ყოველ კვირას დაგსჯის.</p>'}
+  else if(cnt>10||av>270)h+='<p class="owarn"><i class="ph ph-warning" aria-hidden="true"></i>'+(cnt>10?'ერთ დღეში '+cnt+' სავალდებულო ქვესტია. ':'')+'ეს ბევრია: უმჯობესია 6-8 ქვესტით დაიწყო და მერე დაამატო.</p>';
+  h+='<h3>ყოველდღიური ქვესტები</h3><div class="oq">'+g.q.map((q,qi)=>{const hd=q.sl!=null&&(!qi||g.q[qi-1].sl!==q.sl)?'<h4>'+SLOT[q.sl]+'</h4>':'';const t=q.id==='train'?'ვარჯიში':q.t,d=q.id==='train'?WO.filter(w=>q.by[w]).map(w=>DS[w]+': '+esc(q.by[w])).join(', '):q.id==='pull'?q.maxes[0]+'-დან '+q.maxes[5]+'-მდე, რანგის მიხედვით':q.id==='read'?q.pg+' გვერდი':esc(q.d)+(q.days&&q.days.length<7?(q.d?', ':'')+WO.filter(w=>q.days.includes(w)).map(w=>DS[w]).join(', '):'');return hd+'<div><i class="ph '+q.ic+'" aria-hidden="true"></i><span><b>'+esc(t)+(q.main?' <em class="mst">მთავარი</em>':'')+'</b><small>'+d+'</small></span></div>'}).join('')+(g.gym?'<div><i class="ph ph-calendar-check" aria-hidden="true"></i><span><b>'+esc(g.gym.t)+'</b><small>კვირაში '+g.gym.n+'-ჯერ</small></span></div>':'')+'</div>';
+  if(g.st.pen){h+='<h3>თუ ჩავარდი</h3><div class="oq">'+penList(OA).map(p=>'<div><i class="ph '+p[1]+'" aria-hidden="true"></i><span><b>'+esc(p[2])+'</b><small>'+esc(p[3])+'</small></span></div>').join('')+'</div><p class="onote">ვადა: მეორე დღის '+OA.penH+':00.'+(OA.ban.trim()?' იმ დღეს აკრძალულია: '+esc(OA.ban.trim())+'.':'')+'</p>'}
   return h+'<p class="onote">რეჟიმი: '+g.st.n+'. '+(OE&&S.p.start<=today()?'ახალი ქვესტები ხვალიდან ამოქმედდება.':'იწყება '+dDat(OA.start)+'.')+'</p>'}
 function obDraw(top){
   const st=osteps();OI=Math.max(0,Math.min(st.length-1,OI));const s=st[OI],p=OI/(st.length-1),el=$('ob'),val=x=>typeof x==='function'?x():x,art=s.art?s.art():'';
   if(!el.firstChild){let r='';[[.40,.2,11,'#2c2c2f'],[.56,.2,29,'#202023'],[.74,.16,47,'#0b0b0c']].forEach(([y,a,sd,c])=>{r+='<path fill="'+c+'" d="M0 300'+ridge(65,sd,.56).map((v,i)=>'L'+(i*6.25).toFixed(1)+' '+(300*y+(v-.5)*300*a*1.7).toFixed(1)).join('')+'L400 300Z"/>'});
-    el.innerHTML='<div class="obsc" aria-hidden="true"><div class="obsun"></div><svg viewBox="0 0 400 300" preserveAspectRatio="none">'+r+'</svg></div><div class="obin"><div class="obtop"><button data-a="obback" id="obBk" aria-label="უკან"><i class="ph ph-arrow-left"></i></button><div class="obpr"><i id="obPr"></i></div><button data-a="obx" id="obX" aria-label="დახურვა"><i class="ph ph-x"></i></button></div><div id="obC"></div></div><div class="obft"><div><p id="obErr" role="alert"></p><button class="btn" data-a="obnext" id="obGo"></button></div></div>'}
+    el.innerHTML='<div class="obsc" aria-hidden="true"><div class="obsun"></div><svg viewBox="0 0 400 300" preserveAspectRatio="none">'+r+'</svg></div><div class="obin"><div class="obtop"><button data-a="obback" id="obBk" aria-label="უკან"><i class="ph ph-arrow-left"></i></button><div class="obpr" id="obPr"></div><button data-a="obx" id="obX" aria-label="დახურვა"><i class="ph ph-x"></i></button></div><div id="obC"></div></div><div class="obft"><div><p id="obErr" role="alert"></p><button class="btn" data-a="obnext" id="obGo"></button></div></div>'}
   el.style.setProperty('--p',p.toFixed(3));el.classList.toggle('hasart',!!art);el.classList.toggle('first',s.id==='hi');
-  $('obPr').style.width=p*100+'%';$('obBk').style.visibility=OI?'':'hidden';$('obX').hidden=!OE;
-  $('obC').innerHTML='<div class="obart" id="obArt">'+art+'</div>'+(s.t?'<h1 tabindex="-1">'+val(s.t)+'</h1><p class="ol">'+s.s+'</p>':'')+s.h();
+  {let left=0;st.forEach((x,i)=>{if(i>=OI)left+=x.m});const mn=Math.max(1,Math.round(left*.68/60));$('obPr').innerHTML='<div>'+CH.map((c,ci)=>{const l=st.map((x,i)=>[x,i]).filter(x=>x[0].c===ci),dn=l.filter(x=>x[1]<OI).length;return '<span><i style="width:'+(ci<s.c?100:ci>s.c?0:dn/l.length*100)+'%"></i></span>'}).join('')+'</div><p><b>'+val(CH[s.c])+'</b><em>'+(OI===st.length-1?'ბოლო ნაბიჯი':'დარჩა დაახლ. '+mn+' წუთი')+'</em></p>'}$('obBk').style.visibility=OI?'':'hidden';$('obX').hidden=!OE;
+  $('obC').innerHTML='<div class="obart" id="obArt">'+art+'</div>'+(s.t?'<h1 tabindex="-1">'+val(s.t)+'</h1><p class="ol">'+val(s.s)+'</p>':'')+s.h();
   $('obGo').textContent=val(s.go)||'შემდეგი';$('obErr').textContent=OERR;if($('obRes'))$('obRes').innerHTML=s.r();
   if(top){el.scrollTop=0;$('obC').classList.remove('in');void $('obC').offsetWidth;$('obC').classList.add('in')}}
 function openOb(edit){
-  OE=!!edit;OERR='';OI=0;OT={days:ALLD.slice(),st:'INT'};OA=obNew();
-  if(OE){const c=JSON.parse(JSON.stringify(PL.a));for(const k in c)OA[k]=c[k]&&typeof c[k]==='object'&&!Array.isArray(c[k])?{...OA[k],...c[k]}:c[k];OA.name=S.p.name||'';OA.start=S.p.start;OA.rw={...S.p.rw};if(S.p.ig)OA.income={...S.p.ig};const n=S.p.nut||{};if(!OA.weight.h)OA.weight.h=n.h||'';if(!OA.weight.a)OA.weight.a=n.a||'';if(!OA.weight.now&&S.p.w0)OA.weight.now=S.p.w0;OI=1}
+  OE=!!edit;OERR='';OI=0;OT={days:ALLD.slice(),st:'INT',sl:1};OA=obNew();
+  if(OE){const c=JSON.parse(JSON.stringify(PL.a));for(const k in c)OA[k]=c[k]&&typeof c[k]==='object'&&!Array.isArray(c[k])?{...OA[k],...c[k]}:c[k];if(!c.pen){OA.pen=c.strict?['train',...(c.read?['read']:[]),'food']:[];OA.penM='30'}if(!c.v)OA.tasks=OA.tasks.map(t=>({sl:1,...t}));OA.v=2;OA.name=S.p.name||'';OA.start=S.p.start;OA.rw={...S.p.rw};if(S.p.ig)OA.income={...S.p.ig};const n=S.p.nut||{};if(!OA.weight.h)OA.weight.h=n.h||'';if(!OA.weight.a)OA.weight.a=n.a||'';if(!OA.weight.now&&S.p.w0)OA.weight.now=S.p.w0;OI=1}
   else{if(Object.keys(S.days).some(k=>S.days[k].t))OA.start=S.p.start;try{const d=JSON.parse(localStorage.getItem(OBK)||'null');if(d&&d.a&&d.a.goals){OA={...OA,...d.a};OI=d.i||0}}catch(e){}}
   $('ob').hidden=false;document.documentElement.classList.add('obon');obDraw(true)}
 function closeOb(){if($('ob').hidden)return;$('ob').hidden=true;document.documentElement.classList.remove('obon');OA=null}
@@ -1817,9 +1920,11 @@ function obClick(a,b){
   if(a==='plcopy'){const x=JSON.stringify({app:'crimson-protocol',kind:'plan',plan:PL.a});navigator.clipboard.writeText(x).then(()=>toast('გეგმა დაკოპირდა','')).catch(()=>toast('კოპირება ვერ მოხერხდა',''));return true}
   if(!a.startsWith('ob'))return false;if(!OA)return true;
   const v=b.dataset.v,p=b.dataset.p,flip=(l,x)=>l.includes(x)?l.filter(y=>y!==x):l.concat([x]);OERR='';
+  const keep=$('opT')&&a!=='obpn'&&a!=='obpd'?$('opT').value:'';
   if($('otT')){OT.t=$('otT').value;OT.min=$('otM').value}
-  if(a==='obnext'){const s=osteps()[OI],e=s.v?s.v():'';if(e){OERR=e;$('obErr').textContent=e;buzz([20,40]);return true}
-    if(s.id==='mind'&&(OT.t||'').trim()){obAddTask()}
+  if(a==='obnext'){const s=osteps()[OI],e=s.v&&!(s.id==='plans'&&$('opT')&&$('opT').value.trim())?s.v():'';if(e){OERR=e;$('obErr').textContent=e;buzz([20,40]);return true}
+    if(s.id==='tasks'&&(OT.t||'').trim())obAddTask();
+    if(s.id==='plans'&&$('opT')&&$('opT').value.trim())oplan($('opT').value.trim())
     if(OI===osteps().length-1){obSave();return true}OI++;oset('goals',OA.goals);obDraw(true);buzz(8);return true}
   if(a==='obback'){OI--;obDraw(true);return true}
   if(a==='obx'){closeOb();return true}
@@ -1834,10 +1939,18 @@ function obClick(a,b){
   if(a==='obday')oset('train.days.'+v,OA.train.days[v]===OBR?'':OBR);
   if(a==='obtw')OT.days=flip(OT.days,+v);
   if(a==='obta')OT.st=v;
+  if(a==='obtl')OT.sl=+v;
+  if(a==='obwd')oset('day.wd',flip(OA.day.wd||[],+v));
+  if(a==='obpq')OPQ=+v;
+  if(a==='obpn'||a==='obpi'){const x=a==='obpi'?v:$('opT').value.trim();if(x)oplan(x);else OERR='ჩაწერე გეგმა.'}
+  if(a==='obpd')oset('plans',OA.plans.filter((_,i)=>i!==+v));
+  if(a==='obsg'){const on=OA.tasks.some(t=>t.id===v),x=osug().find(t=>t.id===v);oset('tasks',on?OA.tasks.filter(t=>t.id!==v):OA.tasks.concat([{id:v,t:x.t,min:x.min||'',st:x.st,sl:x.sl,days:x.days.slice()}]))}
   if(a==='obtd')oset('tasks',OA.tasks.filter((_,i)=>i!==+v));
   if(a==='obtn'&&!obAddTask())OERR=(OT.t||'').trim()?'აირჩიე მინიმუმ ერთი დღე.':'ჩაწერე თასქის სახელი.';
-  buzz(5);obDraw();return true}
-function obAddTask(){const t=(OT.t||'').trim();if(!t||!OT.days.length)return false;oset('tasks',OA.tasks.concat([{id:'c'+Date.now().toString(36),t,min:OT.min||'',st:OT.st,days:OT.days.slice().sort()}]));OT={days:ALLD.slice(),st:OT.st};return true}
+  buzz(5);obDraw();if(keep&&$('opT'))$('opT').value=keep;return true}
+function oplan(t){oset('plans',OA.plans.concat([{id:'y'+Date.now().toString(36)+OA.plans.length,t,q:OPQ}]))}
+function penList(a){return penItemsFrom(a)}
+function obAddTask(){const t=(OT.t||'').trim();if(!t||!OT.days.length)return false;oset('tasks',OA.tasks.concat([{id:'c'+Date.now().toString(36),t,min:OT.min||'',st:OT.st,sl:OT.sl,days:OT.days.slice().sort()}]));OT={days:ALLD.slice(),st:OT.st,sl:OT.sl};return true}
 document.addEventListener('change',e=>{if(e.target.id==='obFile'&&e.target.files[0])e.target.files[0].text().then(obImport)});
 
 /* ---------- backup ---------- */
@@ -1906,6 +2019,7 @@ document.addEventListener('click',e=>{
   if(a==='late'){openLate();return}
   if(a==='lateok'){lateOk();return}
   if(a==='lq'){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);if(id==='gym')lateD.gym=on;else{const q=coreFor(lateK,lateD).find(x=>x.id===id);lateD.q[id]=q.kind==='count'?(on?q.max:0):on}buzz(5);lateBtn();return}
+  if(a==='yp'){S.p.pd=S.p.pd||{};if(S.p.pd[id])delete S.p.pd[id];else{S.p.pd[id]=T<S.p.start?S.p.start:T;toast('გეგმა შესრულდა','+300 XP');buzz([15,40,15])}touchP();render();return}
   if(a==='month'){const nw=new Date();openMonth(nw.getDate()<=3&&b.dataset.p?ymAdd(T.slice(0,7),-1):T.slice(0,7));return}
   if(a==='mprev'||a==='mnext'){openMonth(ymAdd(monK,a==='mprev'?-1:1));return}
   if(a==='igset'){const f=num('igF'),t=num('igT');if(!(f>=0)||!(t>f)){toast('შეამოწმე თანხები','მიზანი ახლანდელზე მეტი უნდა იყოს');return}S.p.ig={from:f,to:t};igEdit=false;touchP();render();return}
@@ -1927,7 +2041,7 @@ document.addEventListener('click',e=>{
     if(id==='sick'&&!d.sick&&sickLeft(T)<1)return;
     d[id]=!d[id];if(id==='sick'&&d.sick)d.imm=false;if(id==='imm'&&d.imm)d.sick=false;buzz();touchDay(T);render()}
   else if(a==='gym'){d.gym=!d.gym;buzz();touchDay(T);render();just('.ck[data-a="gym"]')}
-  else if(a==='pen'){if(new Date().getHours()>=21){render(true);return}d.pen=d.pen||{};d.pen[id]=!d.pen[id];buzz();touchDay(T);render();just('.ck[data-a="pen"][data-id="'+id+'"]')}
+  else if(a==='pen'){if(new Date().getHours()>=PEN_H){render(true);return}d.pen=d.pen||{};d.pen[id]=!d.pen[id];buzz();touchDay(T);render();just('.ck[data-a="pen"][data-id="'+id+'"]')}
   else if(a==='pay'){
     const v=parseFloat(($('payIn').value||'').replace(',','.'));
     if(!(v>0&&isFinite(v)&&v<1e7))return;const amt=Math.round(v*100)/100;S.p.pay.push({d:T,a:amt,ts:uid()});touchP();toast('−'+fmtM(amt)+' ₾','ვალის ბოსი დაზიანდა');buzz(20);render();$('debtArt').classList.add('hit')}
